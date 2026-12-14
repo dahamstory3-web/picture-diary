@@ -3,903 +3,141 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>직접 쓰는 그림일기 학습지</title>
-  <!-- Tailwind CSS -->
+  <title>그림일기 학습지</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Jua (타이틀), Gowun Dodum & Noto Sans KR (바른 따라쓰기 글씨) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
-
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
   <style>
-    /* 기본 화면 배경 및 인쇄 시 색상 정확도 유지 */
-    html, body {
-      font-family: 'Noto Sans KR', sans-serif;
-      background-color: #e5e7eb;
-      color: #111827;
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
       margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      -webkit-print-color-adjust: exact !important;
-      print-color-adjust: exact !important;
+      background-color: #eef0f4;
+      font-family: 'Gowun Dodum', sans-serif;
+      overflow-x: hidden;
     }
-
     .title-font {
-      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-family: 'Jua', sans-serif;
     }
-
-    .trace-font {
-      font-family: 'Gowun Dodum', 'Noto Sans KR', sans-serif;
+    .trace-text {
+      color: #bdbdbd;
+      font-family: 'Gowun Dodum', sans-serif;
+      letter-spacing: -0.02em;
     }
-
-    /* 뷰포트 전체를 채우는 캔버스 영역 */
-    .viewport-stage {
-      flex: 1;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      position: relative;
-      padding: 12px;
-      box-sizing: border-box;
-    }
-
-    /* 축소 배율에 맞춰 실제 레이아웃 점유 크기를 잡아주는 래퍼 (좌측 잘림 방지) */
-    #paper-wrapper {
-      position: relative;
-      overflow: hidden;
-      flex-shrink: 0;
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.16);
-      background: #ffffff;
-    }
-
-    /* A4 용지 (210mm x 297mm -> 794px x 1123px 기준) 고정 규격 */
     #paper {
       width: 794px;
       height: 1123px;
       background: #ffffff;
-      padding: 42px 52px;
-      box-sizing: border-box;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      padding: 46px 54px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
       position: absolute;
       top: 0;
       left: 0;
       transform-origin: top left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
-
-    /* 그림 그리기 영역: 둥근 사각형 굵은 테두리 */
-    .drawing-frame {
-      border: 3.2px solid #111111;
-      border-radius: 26px;
-      position: relative;
-      background-color: #ffffff;
-    }
-
-    /* 원고지 줄 및 칸 스타일 */
-    .wongoji-row {
-      display: grid;
-      border-top: 2.2px solid #111111;
-      border-bottom: 2.2px solid #111111;
-      border-left: 2.2px solid #111111;
-      background-color: #ffffff;
-    }
-
-    .wongoji-cell {
-      border-right: 1.6px solid #222222;
-      aspect-ratio: 1 / 1;
+    .grid-cell {
+      border-right: 1.8px solid #222;
       display: flex;
       align-items: center;
       justify-content: center;
+      font-size: 46px;
+      line-height: 1;
       position: relative;
-      overflow: hidden;
+      user-select: none;
     }
-
-    /* 편집 중 현재 커서(캐럿) 깜빡임 표시 (인쇄 시 자동 숨김) */
-    @keyframes blinkCaret {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0; }
+    .grid-cell:last-child {
+      border-right: none;
     }
-
-    .active-caret::after {
+    .grid-row {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      border: 1.8px solid #222;
+      margin-bottom: 10px;
+      height: 82px;
+      background: #fff;
+    }
+    .grid-row:last-child {
+      margin-bottom: 0;
+    }
+    .cursor-blink::after {
       content: '';
       position: absolute;
       right: 12%;
-      top: 20%;
-      bottom: 20%;
-      width: 2.8px;
+      top: 22%;
+      height: 56%;
+      width: 2px;
       background-color: #4f46e5;
-      border-radius: 2px;
-      animation: blinkCaret 1s infinite;
+      animation: blink 1s infinite;
     }
-
-    .inline-caret {
-      display: inline-block;
-      width: 2.2px;
-      height: 19px;
-      background-color: #4f46e5;
-      vertical-align: middle;
-      margin-left: 1px;
-      animation: blinkCaret 1s infinite;
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
     }
-
-    /* 클릭/터치 가능한 영역 가이드 (인쇄 시 투명 처리) */
-    .editable-zone {
-      transition: background-color 0.15s ease, box-shadow 0.15s ease;
-      cursor: text;
-      touch-action: manipulation;
-    }
-    .editable-zone:hover {
-      background-color: rgba(79, 70, 229, 0.035);
-    }
-    .editable-zone.is-focused {
-      background-color: rgba(79, 70, 229, 0.05);
-      box-shadow: 0 0 0 2.5px rgba(79, 70, 229, 0.4);
-      border-radius: 8px;
-    }
-
-    /* 날씨 아이콘 선택 동그라미 */
-    .weather-item {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 2px;
-      border-radius: 9999px;
-      cursor: pointer;
-      touch-action: manipulation;
-      transition: transform 0.12s ease;
-    }
-    .weather-item:hover {
-      transform: scale(1.1);
-    }
-    .weather-item.selected::after {
-      content: '';
-      position: absolute;
-      inset: -3px;
-      border: 2.4px solid #111111;
-      border-radius: 9999px;
-    }
-
-    /* 모바일 및 데스크톱 한글 IME 조합을 안정적으로 받는 투명 입력창 */
-    .ime-proxy-input {
-      position: fixed;
-      top: -120px;
-      left: 0;
-      width: 200px;
-      height: 40px;
-      opacity: 0.01;
-      font-size: 16px; /* iOS Safari 자동 줌 방지 */
-      border: none;
-      outline: none;
-      background: transparent;
-      color: transparent;
-      caret-color: transparent;
-      z-index: 50;
-    }
-
-    /* 인쇄 전용 스타일: 스케일링 해제 및 A4 1페이지 완벽 출력 */
     @media print {
-      @page {
-        size: A4 portrait;
-        margin: 0;
-      }
-      html, body {
-        width: 210mm !important;
-        height: 297mm !important;
-        background: #ffffff !important;
-        overflow: hidden !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .viewport-stage {
-        display: block !important;
+      @page { size: A4 portrait; margin: 0; }
+      body { background: #fff !important; }
+      #toolbar, #mobile-hint { display: none !important; }
+      #viewport-area {
         padding: 0 !important;
-        margin: 0 !important;
-        width: 210mm !important;
-        height: 297mm !important;
+        height: auto !important;
         overflow: visible !important;
+        display: block !important;
       }
       #paper-wrapper {
-        width: auto !important;
-        height: auto !important;
-        box-shadow: none !important;
-        overflow: visible !important;
+        width: 794px !important;
+        height: 1123px !important;
+        margin: 0 !important;
       }
       #paper {
-        position: static !important;
-        width: 210mm !important;
-        height: 297mm !important;
-        margin: 0 !important;
-        padding: 11mm 14mm !important;
-        box-shadow: none !important;
         transform: none !important;
-        page-break-after: avoid;
-        page-break-before: avoid;
-      }
-      .editable-zone,
-      .editable-zone:hover,
-      .editable-zone.is-focused {
-        background-color: transparent !important;
         box-shadow: none !important;
+        position: static !important;
       }
-      .active-caret::after,
-      .inline-caret {
-        display: none !important;
-      }
+      .cursor-blink::after { display: none !important; }
     }
   </style>
 </head>
-<body class="h-dvh flex flex-col overflow-hidden select-none">
+<body class="flex flex-col min-h-screen">
 
-  <!-- 상단 컴팩트 툴바 (인쇄 시 숨김, 모바일 좌측 닫기 버튼 회피 여백 pl-14 적용) -->
-  <header class="no-print shrink-0 z-30 bg-white/95 backdrop-blur border-b border-gray-200 pl-14 sm:pl-4 pr-2.5 sm:pr-4 py-2 shadow-sm">
-    <div class="max-w-5xl mx-auto flex items-center justify-between gap-1.5">
-      <div class="flex items-center gap-2 shrink-0">
-        <span class="hidden sm:inline-flex items-center justify-center w-7 h-7 rounded-lg bg-indigo-600 text-white font-black text-xs shrink-0 shadow-sm">일기</span>
-        <h1 class="text-sm sm:text-base font-extrabold text-gray-900 whitespace-nowrap shrink-0 tracking-tight">그림일기</h1>
+  <!-- 상단 툴바 -->
+  <header id="toolbar" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3 py-2.5 flex items-center justify-between gap-2">
+    <h1 class="title-font text-lg sm:text-xl text-slate-800 whitespace-nowrap shrink-0">그림일기</h1>
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div class="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs sm:text-sm">
+        <button id="btn-4rows" onclick="setRows(4)" class="px-2.5 py-1 rounded-md font-semibold bg-white text-indigo-600 shadow-sm transition">4줄</button>
+        <button id="btn-5rows" onclick="setRows(5)" class="px-2.5 py-1 rounded-md font-semibold text-slate-600 transition">5줄</button>
       </div>
-
-      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-        <!-- 칸 수 선택 (8칸 / 10칸) -->
-        <div class="hidden md:inline-flex items-center bg-gray-100 p-0.5 rounded-lg border border-gray-200 text-[11px] font-bold">
-          <button type="button" onclick="setColCount(8)" id="btnCol8" class="px-2 py-1 rounded-md bg-white text-indigo-700 shadow-sm cursor-pointer transition whitespace-nowrap">8칸</button>
-          <button type="button" onclick="setColCount(10)" id="btnCol10" class="px-2 py-1 rounded-md text-gray-600 hover:text-gray-900 cursor-pointer transition whitespace-nowrap">10칸</button>
-        </div>
-
-        <!-- 원고지 줄 수 전환 (4줄 / 5줄) -->
-        <div class="inline-flex items-center bg-gray-100 p-0.5 rounded-lg border border-gray-200 text-[11px] font-bold shrink-0">
-          <button type="button" onclick="setRowCount(4)" id="btnRow4" class="px-1.5 sm:px-2 py-1 rounded-md bg-white text-indigo-700 shadow-sm cursor-pointer transition whitespace-nowrap">4줄</button>
-          <button type="button" onclick="setRowCount(5)" id="btnRow5" class="px-1.5 sm:px-2 py-1 rounded-md text-gray-600 hover:text-gray-900 cursor-pointer transition whitespace-nowrap">5줄</button>
-        </div>
-
-        <!-- 내용 지우기 -->
-        <button
-          type="button"
-          onclick="clearAllContent()"
-          class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 active:scale-95 text-gray-700 font-bold text-[11px] sm:text-xs transition cursor-pointer whitespace-nowrap shrink-0"
-          title="원고지 내용 지우기"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-gray-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-          </svg>
-          <span>지우기</span>
-        </button>
-
-        <!-- 인쇄하기 -->
-        <button
-          type="button"
-          onclick="prepareAndPrint()"
-          class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold text-[11px] sm:text-xs shadow-sm transition cursor-pointer whitespace-nowrap shrink-0"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-          </svg>
-          <span>인쇄하기</span>
-        </button>
-      </div>
+      <button onclick="clearDiary()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium whitespace-nowrap">지우기</button>
+      <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm whitespace-nowrap">인쇄하기</button>
     </div>
   </header>
 
-  <!-- 샌드박스 인쇄 안내 토스트 배너 (인쇄 시 숨김) -->
-  <div
-    id="printToast"
-    class="no-print fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-[92vw] sm:max-w-md bg-gray-900/95 text-white px-4 py-3 rounded-xl shadow-xl border border-gray-700 text-xs sm:text-sm leading-relaxed text-center transition-opacity"
-  >
-    <p class="font-bold text-amber-300 mb-0.5">🖨️ 인쇄 창이 열리지 않나요?</p>
-    <p class="text-gray-200 text-[11px] sm:text-xs">
-      미리보기 창에서는 보안상 인쇄가 제한될 수 있습니다.<br/>
-      우측 상단 <strong>메뉴(⋮)에서 HTML 파일을 다운로드</strong>해 브라우저로 열면 바로 인쇄됩니다.
-    </p>
-  </div>
-
-  <!-- 한글 IME 조합을 자연스럽게 받아내기 위한 숨겨진 입력 컨트롤 -->
-  <input type="text" id="hiddenDateInput" class="ime-proxy-input" autocomplete="off" />
-  <input type="text" id="hiddenNameInput" class="ime-proxy-input" maxlength="8" autocomplete="off" />
-  <textarea id="hiddenDiaryInput" class="ime-proxy-input" autocomplete="off"></textarea>
-
-  <!-- 화면 맞춤(Fit-to-Screen) 뷰포트 영역 -->
-  <main class="viewport-stage" id="viewportStage">
-    <div id="paper-wrapper">
+  <!-- 본문 영역 -->
+  <main id="viewport-area" class="flex-1 flex flex-col items-center justify-start pt-3 pb-10 px-2 overflow-y-auto">
+    <div id="paper-wrapper" class="relative mx-auto">
       <div id="paper">
-
-        <!-- 1. 상단 타이틀: 반짝이 별 + 귀여운 외곽선 '그림 일기' -->
-        <div class="flex items-center justify-center pt-0.5 pb-1 select-none">
-          <div class="inline-flex items-center justify-center">
-            <!-- 왼쪽 반짝이 -->
-            <svg class="w-12 h-12 mr-2 text-gray-900" viewBox="0 0 60 60" fill="none">
-              <path d="M26 8 L28.5 14.5 L35 17 L28.5 19.5 L26 26 L23.5 19.5 L17 17 L23.5 14.5 Z" stroke="#111" stroke-width="1.8" stroke-linejoin="round"/>
-              <path d="M18 33 L21.5 41.5 L30 45 L21.5 48.5 L18 57 L14.5 48.5 L6 45 L14.5 41.5 Z" stroke="#111" stroke-width="1.8" stroke-linejoin="round"/>
-              <path d="M35 48 L36.5 51.5 L40 53 L36.5 54.5 L35 58 L33.5 54.5 L30 53 L33.5 51.5 Z" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/>
-              <circle cx="9" cy="27" r="1.2" fill="#111"/>
-              <circle cx="13" cy="27" r="1.2" fill="#111"/>
-              <circle cx="11" cy="25" r="1.2" fill="#111"/>
-              <circle cx="11" cy="29" r="1.2" fill="#111"/>
-            </svg>
-
-            <!-- 그림 일기 타이틀 -->
-            <svg class="h-[68px] w-auto" viewBox="0 0 330 76">
-              <text
-                x="165"
-                y="58"
-                text-anchor="middle"
-                class="title-font"
-                font-size="60"
-                font-weight="900"
-                letter-spacing="4"
-                fill="#ffffff"
-                stroke="#111111"
-                stroke-width="3.2"
-                paint-order="stroke fill"
-                stroke-linejoin="round"
-              >그림 일기</text>
-            </svg>
-
-            <!-- 오른쪽 반짝이 -->
-            <svg class="w-12 h-12 ml-2 text-gray-900" viewBox="0 0 60 60" fill="none">
-              <path d="M32 6 L35.5 14.5 L44 18 L35.5 21.5 L32 30 L28.5 21.5 L20 18 L28.5 14.5 Z" stroke="#111" stroke-width="1.8" stroke-linejoin="round"/>
-              <path d="M27 38 L29.2 43.8 L35 46 L29.2 48.2 L27 54 L24.8 48.2 L19 46 L24.8 43.8 Z" stroke="#111" stroke-width="1.8" stroke-linejoin="round"/>
-              <path d="M14 4 L15.5 7.5 L19 9 L15.5 10.5 L14 14 L12.5 10.5 L9 9 L12.5 7.5 Z" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/>
-              <circle cx="46" cy="31" r="1.2" fill="#111"/>
-              <circle cx="50" cy="31" r="1.2" fill="#111"/>
-              <circle cx="48" cy="29" r="1.2" fill="#111"/>
-              <circle cx="48" cy="33" r="1.2" fill="#111"/>
-            </svg>
+        <!-- 제목 -->
+        <div class="text-center pt-1 pb-2">
+          <div class="inline-flex items-center gap-3">
+            <span class="text-2xl text-slate-700">✦</span>
+            <h2 class="title-font text-[54px] tracking-widest text-white" style="-webkit-text-stroke: 2.2px #222; text-shadow: 2px 2px 0 #222;">그림 일기</h2>
+            <span class="text-2xl text-slate-700">✦</span>
           </div>
         </div>
 
-        <!-- 2. 날짜 / 날씨 / 이름 줄 (터치·클릭하여 직접 수정 가능) -->
-        <div class="flex items-center justify-between gap-2 px-1 py-1.5 text-[17px] font-bold text-gray-900">
-          <!-- 날짜 직접 편집 영역 -->
+        <!-- 날짜 / 날씨 / 이름 -->
+        <div class="flex items-center justify-between text-[23px] font-bold text-slate-800 px-1 pb-3">
           <div class="flex items-center gap-1.5">
-            <span class="tracking-tight select-none">날짜:</span>
-            <div
-              id="dateZone"
-              onclick="focusZone('date')"
-              title="터치해서 날짜를 직접 수정하세요"
-              class="editable-zone inline-flex items-center justify-center border-b-2 border-dotted border-gray-800 px-1.5 pb-0.5 min-w-[168px] h-[28px]"
-            >
-              <!-- JS 렌더링 -->
-            </div>
+            <span>날짜:</span>
+            <input id="date-input" type="text" class="trace-text text-[22px] w-[215px] border-b-2 border-dotted border-slate-600 bg-transparent focus:outline-none focus:border-indigo-500 text-center" />
           </div>
-
-          <!-- 날씨 아이콘 6종 -->
-          <div class="flex items-center gap-1.5 select-none">
-            <span class="tracking-tight">날씨:</span>
-            <div class="inline-flex items-center gap-1.5" id="weatherGroup">
-              <!-- 해 -->
-              <span class="weather-item" data-w="sun" onclick="toggleWeather('sun')" title="맑음">
-                <svg class="w-6 h-6" viewBox="0 0 28 28" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round">
-                  <circle cx="14" cy="14" r="5.5"/>
-                  <circle cx="12.2" cy="12.8" r="0.7" fill="#111" stroke="none"/>
-                  <circle cx="15.8" cy="12.8" r="0.7" fill="#111" stroke="none"/>
-                  <path d="M12.3 15.2 Q14 16.8 15.7 15.2" stroke-width="1.3"/>
-                  <line x1="14" y1="3" x2="14" y2="5.5"/>
-                  <line x1="14" y1="22.5" x2="14" y2="25"/>
-                  <line x1="3" y1="14" x2="5.5" y2="14"/>
-                  <line x1="22.5" y1="14" x2="25" y2="14"/>
-                  <line x1="6.2" y1="6.2" x2="8" y2="8"/>
-                  <line x1="20" y1="20" x2="21.8" y2="21.8"/>
-                  <line x1="21.8" y1="6.2" x2="20" y2="8"/>
-                  <line x1="8" y1="20" x2="6.2" y2="21.8"/>
-                </svg>
-              </span>
-              <!-- 구름 -->
-              <span class="weather-item" data-w="cloud" onclick="toggleWeather('cloud')" title="구름">
-                <svg class="w-6 h-6" viewBox="0 0 28 28" fill="none" stroke="#111" stroke-width="1.6" stroke-linejoin="round">
-                  <path d="M8.5 20.5 H20.5 A4 4 0 0 0 20.2 12.5 A5.5 5.5 0 0 0 9.8 11 A4.5 4.5 0 0 0 8.5 20.5 Z"/>
-                </svg>
-              </span>
-              <!-- 비 -->
-              <span class="weather-item" data-w="rain" onclick="toggleWeather('rain')" title="비">
-                <svg class="w-6 h-6" viewBox="0 0 28 28" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M8 16.5 H20 A3.5 3.5 0 0 0 19.8 9.5 A5 5 0 0 0 10.2 8.2 A4 4 0 0 0 8 16.5 Z"/>
-                  <line x1="10" y1="19.5" x2="9" y2="22.5"/>
-                  <line x1="14" y1="19.5" x2="13" y2="22.5"/>
-                  <line x1="18" y1="19.5" x2="17" y2="22.5"/>
-                </svg>
-              </span>
-              <!-- 우산 -->
-              <span class="weather-item" data-w="umbrella" onclick="toggleWeather('umbrella')" title="우산">
-                <svg class="w-6 h-6" viewBox="0 0 28 28" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 14 A9 9 0 0 1 23 14 Q19.5 12.5 17 14 Q14 12.5 11 14 Q8.5 12.5 5 14 Z"/>
-                  <line x1="14" y1="4.2" x2="14" y2="5.2"/>
-                  <path d="M14 13.5 V21.5 A2 2 0 0 1 10 21.5"/>
-                </svg>
-              </span>
-              <!-- 눈사람 -->
-              <span class="weather-item" data-w="snowman" onclick="toggleWeather('snowman')" title="눈사람">
-                <svg class="w-6 h-6" viewBox="0 0 28 28" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="14" cy="19.5" r="5"/>
-                  <circle cx="14" cy="11.5" r="3.5"/>
-                  <path d="M11 8.5 H17 L16 5 H12 Z"/>
-                  <circle cx="12.8" cy="11" r="0.5" fill="#111"/>
-                  <circle cx="15.2" cy="11" r="0.5" fill="#111"/>
-                  <line x1="9.2" y1="17.5" x2="5.5" y2="15.5"/>
-                  <line x1="18.8" y1="17.5" x2="22.5" y2="15.5"/>
-                </svg>
-              </span>
-              <!-- 눈송이 -->
-              <span class="weather-item" data-w="snow" onclick="toggleWeather('snow')" title="눈">
-                <svg class="w-6 h-6" viewBox="0 0 28 28" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round">
-                  <line x1="14" y1="4" x2="14" y2="24"/>
-                  <line x1="5.3" y1="9" x2="22.7" y2="19"/>
-                  <line x1="22.7" y1="9" x2="5.3" y2="19"/>
-                  <polyline points="11.8,6.5 14,8.5 16.2,6.5"/>
-                  <polyline points="11.8,21.5 14,19.5 16.2,21.5"/>
-                  <polyline points="6.5,12 9.2,11.2 8.5,8.5"/>
-                  <polyline points="19.5,19.5 18.8,16.8 21.5,16"/>
-                  <polyline points="21.5,12 18.8,11.2 19.5,8.5"/>
-                  <polyline points="8.5,19.5 9.2,16.8 6.5,16"/>
-                </svg>
-              </span>
-            </div>
-          </div>
-
-          <!-- 이름 칸 (기본 공백, 터치하면 연한 회색 실선 글씨로 입력 가능) -->
           <div class="flex items-center gap-1.5">
-            <span class="tracking-tight select-none">이름:</span>
-            <div
-              id="nameZone"
-              onclick="focusZone('name')"
-              title="비워두면 아이가 직접 쓰고, 터치하면 따라쓰기 글씨로 넣을 수 있어요"
-              class="editable-zone inline-flex items-center justify-center border-b-2 border-dotted border-gray-800 px-2 pb-0.5 min-w-[84px] h-[28px]"
-            >
-              <!-- 기본 비어 있음 -->
-            </div>
+            <span>날씨:</span>
+            <span class="text-[24px] tracking-wider text-slate-700">☀ ☁ 🌧 ☂ ⛄ ❄</span>
           </div>
-        </div>
-
-        <!-- 3. 그림 그리는 공백 프레임 (네 모서리 귀여운 별 장식) -->
-        <div class="drawing-frame flex-1 my-2" id="drawingFrame">
-          <!-- 좌상단 별 -->
-          <svg class="w-11 h-11 absolute top-2.5 left-2.5 pointer-events-none" viewBox="0 0 44 44" fill="none" stroke="#111" stroke-width="1.6" stroke-linejoin="round">
-            <polygon points="10,4 11.8,8.2 16.5,8.6 13,11.7 14,16.2 10,13.8 6,16.2 7,11.7 3.5,8.6 8.2,8.2"/>
-            <polygon points="24,8 25,10.3 27.5,10.5 25.6,12.2 26.2,14.6 24,13.3 21.8,14.6 22.4,12.2 20.5,10.5 23,10.3"/>
-            <polygon points="9,22 10,24.3 12.5,24.5 10.6,26.2 11.2,28.6 9,27.3 6.8,28.6 7.4,26.2 5.5,24.5 8,24.3"/>
-          </svg>
-          <!-- 우상단 별 -->
-          <svg class="w-11 h-11 absolute top-2.5 right-2.5 pointer-events-none" viewBox="0 0 44 44" fill="none" stroke="#111" stroke-width="1.6" stroke-linejoin="round">
-            <polygon points="34,4 35.8,8.2 40.5,8.6 37,11.7 38,16.2 34,13.8 30,16.2 31,11.7 27.5,8.6 32.2,8.2"/>
-            <polygon points="20,8 21,10.3 23.5,10.5 21.6,12.2 22.2,14.6 20,13.3 17.8,14.6 18.4,12.2 16.5,10.5 19,10.3"/>
-            <polygon points="35,22 36,24.3 38.5,24.5 36.6,26.2 37.2,28.6 35,27.3 32.8,28.6 33.4,26.2 31.5,24.5 34,24.3"/>
-          </svg>
-          <!-- 좌하단 별 -->
-          <svg class="w-11 h-11 absolute bottom-2.5 left-2.5 pointer-events-none" viewBox="0 0 44 44" fill="none" stroke="#111" stroke-width="1.6" stroke-linejoin="round">
-            <polygon points="10,38 11.8,33.8 16.5,33.4 13,30.3 14,25.8 10,28.2 6,25.8 7,30.3 3.5,33.4 8.2,33.8"/>
-            <polygon points="24,35 25,32.7 27.5,32.5 25.6,30.8 26.2,28.4 24,29.7 21.8,28.4 22.4,30.8 20.5,32.5 23,32.7"/>
-            <polygon points="9,21 10,18.7 12.5,18.5 10.6,16.8 11.2,14.4 9,15.7 6.8,14.4 7.4,16.8 5.5,18.5 8,18.7"/>
-          </svg>
-          <!-- 우하단 별 -->
-          <svg class="w-11 h-11 absolute bottom-2.5 right-2.5 pointer-events-none" viewBox="0 0 44 44" fill="none" stroke="#111" stroke-width="1.6" stroke-linejoin="round">
-            <polygon points="34,38 35.8,33.8 40.5,33.4 37,30.3 38,25.8 34,28.2 30,25.8 31,30.3 27.5,33.4 32.2,33.8"/>
-            <polygon points="20,35 21,32.7 23.5,32.5 21.6,30.8 22.2,28.4 20,29.7 17.8,28.4 18.4,30.8 16.5,32.5 19,32.7"/>
-            <polygon points="35,21 36,18.7 38.5,18.5 36.6,16.8 37.2,14.4 35,15.7 32.8,14.4 33.4,16.8 31.5,18.5 34,18.7"/>
-          </svg>
-        </div>
-
-        <!-- 4. 원고지 직접 입력 및 연한 회색 실선 따라쓰기 영역 -->
-        <div
-          id="diaryZone"
-          onclick="focusZone('diary')"
-          title="여기를 터치해서 아이가 말한 내용을 바로 타이핑하세요"
-          class="editable-zone relative pt-1.5 pb-0.5 flex flex-col gap-2.5 select-none"
-        >
-          <!-- 비어있고 포커스 전일 때만 보이는 안내 문구 (인쇄 시 숨김) -->
-          <div
-            id="emptyHintBadge"
-            class="no-print absolute inset-0 flex items-center justify-center pointer-events-none z-10"
-          >
-            <span class="px-5 py-2.5 rounded-full bg-indigo-50/95 border border-indigo-200 text-indigo-700 text-base font-bold shadow-sm">
-              ✏️ 여기를 터치해서 아이가 말한 내용을 바로 입력하세요
-            </span>
-          </div>
-
-          <!-- 원고지 줄들이 렌더링되는 컨테이너 -->
-          <div id="wongojiRowsContainer" class="flex flex-col gap-2.5"></div>
-        </div>
-
-      </div>
-    </div>
-  </main>
-
-  <script>
-    // A4 기준 픽셀 규격 (96dpi 기준 210mm x 297mm)
-    const A4_WIDTH = 794;
-    const A4_HEIGHT = 1123;
-
-    // 상태 관리
-    const state = {
-      activeZone: null, // 'date' | 'name' | 'diary' | null
-      dateText: '',
-      nameText: '',
-      diaryText: '',
-      selectedWeather: null,
-      rowCount: 4,
-      cols: 8
-    };
-
-    const hiddenDateInput = document.getElementById('hiddenDateInput');
-    const hiddenNameInput = document.getElementById('hiddenNameInput');
-    const hiddenDiaryInput = document.getElementById('hiddenDiaryInput');
-
-    /**
-     * 뷰포트 크기에 맞춰 A4 학습지 전체가 스크롤 없이 한 화면에 들어가도록 자동 스케일링
-     */
-    function fitWorksheetToViewport() {
-      const stage = document.getElementById('viewportStage');
-      const wrapper = document.getElementById('paper-wrapper');
-      const paper = document.getElementById('paper');
-
-      if (!stage || !wrapper || !paper) return;
-
-      const stageRect = stage.getBoundingClientRect();
-      const availW = Math.max(stageRect.width - 24, 180);
-      const availH = Math.max(stageRect.height - 24, 180);
-
-      // 가로·세로 비율 중 더 작은 쪽을 기준으로 축소 배율 결정 (최대 1배)
-      const scale = Math.min(availW / A4_WIDTH, availH / A4_HEIGHT, 1);
-
-      // wrapper의 명시적 픽셀 크기를 축소된 크기에 맞춤
-      wrapper.style.width = `${Math.floor(A4_WIDTH * scale)}px`;
-      wrapper.style.height = `${Math.floor(A4_HEIGHT * scale)}px`;
-
-      // paper는 wrapper 내부 좌상단(0, 0) 기준으로 정확히 축소되어 왼쪽 잘림 방지
-      paper.style.transform = `scale(${scale})`;
-    }
-
-    /**
-     * 오늘 날짜 기본값 세팅 (예: 2026년 12월 14일)
-     */
-    function initTodayDate() {
-      const now = new Date();
-      const yyyy = now.getFullYear();
-      const mm = now.getMonth() + 1;
-      const dd = now.getDate();
-      state.dateText = `${yyyy}년 ${mm}월 ${dd}일`;
-      hiddenDateInput.value = state.dateText;
-    }
-
-    /**
-     * XML 특수문자 이스케이프
-     */
-    function escapeXml(str) {
-      return str.replace(/[<>&'"]/g, c => ({
-        '<': '&lt;',
-        '>': '&gt;',
-        '&': '&amp;',
-        '\'': '&apos;',
-        '"': '&quot;'
-      }[c]));
-    }
-
-    /**
-     * 연한 회색 실선(워터마크 방식) 따라쓰기 글자 생성
-     * - 속이 빈 두 줄 윤곽선 대신 바른 고운돋움체의 연한 회색 단선(#C2C2C2)을 사용해
-     *   막 글씨를 쓰기 시작한 만 5세 아이가 연필로 덧쓰기 가장 편하게 구성
-     */
-    function createWatermarkCharHTML(char, mode = 'grid') {
-      if (!char || char === ' ') return '';
-
-      if (mode === 'inline') {
-        return `<span class="trace-font font-normal text-[18px] leading-none" style="color: #BDBDBD;">${escapeXml(char)}</span>`;
-      }
-
-      // 원고지 칸 내부용: 마침표(.)와 쉼표(,)는 원고지 표기법 위치(칸 좌하단)에 배치
-      if (char === '.' || char === ',') {
-        return `
-          <svg viewBox="0 0 100 100" class="w-full h-full pointer-events-none">
-            <circle cx="34" cy="76" r="5" fill="#BDBDBD" />
-            ${char === ',' ? `<path d="M34 78 Q32 86 27 90" stroke="#BDBDBD" stroke-width="4.2" stroke-linecap="round" fill="none"/>` : ''}
-          </svg>
-        `;
-      }
-
-      // 일반 한글·숫자·문장부호(!, ?) 연한 회색 실선 렌더링
-      return `<span class="trace-font font-normal select-none leading-none flex items-center justify-center w-full h-full" style="color: #C2C2C2; font-size: ${state.cols === 10 ? '44px' : '54px'};">${escapeXml(char)}</span>`;
-    }
-
-    /**
-     * 날짜 및 이름 렌더링
-     */
-    function renderHeaderFields() {
-      const dateZone = document.getElementById('dateZone');
-      const nameZone = document.getElementById('nameZone');
-
-      const dateChars = Array.from(state.dateText);
-      let dateHtml = dateChars.map(ch => {
-        if (ch === ' ') return `<span class="inline-block w-1.5"></span>`;
-        if (['년', '월', '일'].includes(ch)) {
-          return `<span class="font-bold text-gray-800 text-[16px] mx-[1px]">${ch}</span>`;
-        }
-        return createWatermarkCharHTML(ch, 'inline');
-      }).join('');
-
-      if (state.activeZone === 'date') {
-        dateHtml += `<span class="inline-caret no-print"></span>`;
-      }
-      dateZone.innerHTML = dateHtml;
-
-      const nameChars = Array.from(state.nameText);
-      let nameHtml = nameChars.map(ch => createWatermarkCharHTML(ch, 'inline')).join('');
-      if (state.activeZone === 'name') {
-        nameHtml += `<span class="inline-caret no-print"></span>`;
-      }
-      nameZone.innerHTML = nameHtml;
-
-      dateZone.classList.toggle('is-focused', state.activeZone === 'date');
-      nameZone.classList.toggle('is-focused', state.activeZone === 'name');
-      document.getElementById('diaryZone').classList.toggle('is-focused', state.activeZone === 'diary');
-    }
-
-    /**
-     * 원고지 쓰기 규칙 변환 알고리즘
-     * 1. 문단 시작(글의 맨 처음, Enter 줄바꿈 직후)은 1칸 비움
-     * 2. 줄 끝까지 글자가 차서 다음 줄로 넘어갈 때, 새 줄 첫 칸에 오는 띄어쓰기(' ')는 생략
-     * 3. 문장부호(., !, ?)는 각각 1칸을 차지
-     */
-    function buildWongojiCells(text, cols, rows) {
-      const cells = [];
-      const paragraphs = text.split(/\r?\n/);
-
-      paragraphs.forEach((paragraph, pIdx) => {
-        if (pIdx > 0) {
-          const rem = cells.length % cols;
-          if (rem !== 0) {
-            for (let i = 0; i < cols - rem; i++) {
-              cells.push('');
-            }
-          }
-        }
-
-        if (paragraph.length > 0 || (pIdx === 0 && text.length === 0)) {
-          cells.push('');
-        }
-
-        const chars = Array.from(paragraph);
-        for (let i = 0; i < chars.length; i++) {
-          const ch = chars[i];
-          const isLineStart = (cells.length % cols) === 0;
-
-          if (isLineStart && ch === ' ') {
-            continue;
-          }
-
-          cells.push(ch === ' ' ? '' : ch);
-        }
-      });
-
-      const cursorIndex = Math.min(cells.length, cols * rows - 1);
-
-      return {
-        cells,
-        cursorIndex
-      };
-    }
-
-    /**
-     * 원고지 그리드 렌더링
-     */
-    function renderWongoji() {
-      const container = document.getElementById('wongojiRowsContainer');
-      const hintBadge = document.getElementById('emptyHintBadge');
-      const { cols, rowCount, diaryText, activeZone } = state;
-
-      if (diaryText.trim().length === 0 && activeZone !== 'diary') {
-        hintBadge.classList.remove('hidden');
-      } else {
-        hintBadge.classList.add('hidden');
-      }
-
-      const { cells, cursorIndex } = buildWongojiCells(diaryText, cols, rowCount);
-      container.innerHTML = '';
-
-      for (let r = 0; r < rowCount; r++) {
-        const rowEl = document.createElement('div');
-        rowEl.className = 'wongoji-row';
-        rowEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
-
-        for (let c = 0; c < cols; c++) {
-          const idx = r * cols + c;
-          const char = cells[idx] || '';
-
-          const cellEl = document.createElement('div');
-          cellEl.className = 'wongoji-cell';
-
-          if (activeZone === 'diary' && idx === cursorIndex && diaryText.length > 0) {
-            cellEl.classList.add('active-caret');
-          } else if (activeZone === 'diary' && diaryText.length === 0 && idx === 1) {
-            cellEl.classList.add('active-caret');
-          }
-
-          if (char) {
-            cellEl.innerHTML = createWatermarkCharHTML(char, 'grid');
-          }
-
-          rowEl.appendChild(cellEl);
-        }
-
-        container.appendChild(rowEl);
-      }
-    }
-
-    /**
-     * 특정 영역(날짜 / 이름 / 원고지) 터치·클릭 시 모바일 키보드 및 포커스 연결
-     */
-    function focusZone(zone) {
-      state.activeZone = zone;
-
-      if (zone === 'date') {
-        hiddenDateInput.value = state.dateText;
-        hiddenDateInput.focus({ preventScroll: true });
-        const len = hiddenDateInput.value.length;
-        hiddenDateInput.setSelectionRange(len, len);
-      } else if (zone === 'name') {
-        hiddenNameInput.value = state.nameText;
-        hiddenNameInput.focus({ preventScroll: true });
-        const len = hiddenNameInput.value.length;
-        hiddenNameInput.setSelectionRange(len, len);
-      } else if (zone === 'diary') {
-        hiddenDiaryInput.value = state.diaryText;
-        hiddenDiaryInput.focus({ preventScroll: true });
-        const len = hiddenDiaryInput.value.length;
-        hiddenDiaryInput.setSelectionRange(len, len);
-      }
-
-      renderAll();
-    }
-
-    /**
-     * 날씨 아이콘 터치·클릭 토글
-     */
-    function toggleWeather(weatherKey) {
-      state.selectedWeather = (state.selectedWeather === weatherKey) ? null : weatherKey;
-      document.querySelectorAll('#weatherGroup .weather-item').forEach(el => {
-        el.classList.toggle('selected', el.dataset.w === state.selectedWeather);
-      });
-    }
-
-    /**
-     * 원고지 줄 수 변경 (4줄 / 5줄)
-     */
-    function setRowCount(count) {
-      state.rowCount = count;
-      [4, 5].forEach(n => {
-        const btn = document.getElementById(`btnRow${n}`);
-        if (n === count) {
-          btn.className = 'px-2 py-1 rounded-md bg-white text-indigo-700 shadow-sm cursor-pointer transition';
-        } else {
-          btn.className = 'px-2 py-1 rounded-md text-gray-600 hover:text-gray-900 cursor-pointer transition';
-        }
-      });
-      renderWongoji();
-    }
-
-    /**
-     * 원고지 칸 수 변경 (8칸 / 10칸)
-     */
-    function setColCount(count) {
-      state.cols = count;
-      [8, 10].forEach(n => {
-        const btn = document.getElementById(`btnCol${n}`);
-        if (!btn) return;
-        if (n === count) {
-          btn.className = 'px-2 py-1 rounded-md bg-white text-indigo-700 shadow-sm cursor-pointer transition';
-        } else {
-          btn.className = 'px-2 py-1 rounded-md text-gray-600 hover:text-gray-900 cursor-pointer transition';
-        }
-      });
-      renderWongoji();
-    }
-
-    /**
-     * 원고지 내용 전체 지우기
-     */
-    function clearAllContent() {
-      state.diaryText = '';
-      hiddenDiaryInput.value = '';
-      focusZone('diary');
-    }
-
-    let toastTimer = null;
-
-    /**
-     * 인쇄 전 포커스 해제 및 인쇄 실행 (샌드박스 환경 안내 토스트 포함)
-     */
-    function prepareAndPrint() {
-      state.activeZone = null;
-      document.activeElement?.blur();
-      renderAll();
-
-      // 샌드박스 환경에서 window.print()가 막혀 있을 경우를 대비한 안내 토스트 표시
-      const toast = document.getElementById('printToast');
-      if (toast) {
-        toast.classList.remove('hidden');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toast.classList.add('hidden');
-        }, 5500);
-      }
-
-      setTimeout(() => {
-        try {
-          window.print();
-        } catch (err) {
-          console.warn('Print blocked in sandbox:', err);
-        }
-      }, 80);
-    }
-
-    function renderAll() {
-      renderHeaderFields();
-      renderWongoji();
-    }
-
-    // 한글 IME 실시간 입력 동기화
-    hiddenDateInput.addEventListener('input', (e) => {
-      state.dateText = e.target.value;
-      renderHeaderFields();
-    });
-
-    hiddenNameInput.addEventListener('input', (e) => {
-      state.nameText = e.target.value;
-      renderHeaderFields();
-    });
-
-    hiddenDiaryInput.addEventListener('input', (e) => {
-      state.diaryText = e.target.value;
-      renderWongoji();
-    });
-
-    // 날짜/이름 입력 중 Enter 시 원고지 칸으로 이동
-    hiddenDateInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        focusZone('diary');
-      }
-    });
-
-    hiddenNameInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        focusZone('diary');
-      }
-    });
-
-    // 학습지 바깥 공간 터치·클릭 시 커서 표시 해제
-    document.addEventListener('click', (e) => {
-      const isInsideEditable = e.target.closest('.editable-zone');
-      const isToolbarBtn = e.target.closest('header');
-      if (!isInsideEditable && !isToolbarBtn && state.activeZone !== null) {
-        state.activeZone = null;
-        renderAll();
-      }
-    });
-
-    // 화면 크기 변경 및 모바일 가상 키보드 올라올 때 자동 배율 재계산
-    window.addEventListener('DOMContentLoaded', () => {
-      initTodayDate();
-      renderAll();
-      fitWorksheetToViewport();
-
-      const stage = document.getElementById('viewportStage');
-      if (window.ResizeObserver && stage) {
-        const observer = new ResizeObserver(() => {
-          fitWorksheetToViewport();
-        });
-        observer.observe(stage);
-      }
-
-      if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', fitWorksheetToViewport);
-      }
-      window.addEventListener('resize', fitWorksheetToViewport);
-    });
-  </script>
-</body>
-</html>
+          <div class="flex items-center gap-1.5">
+            <span>이름:</span>
+            <input id="name-input" type="text" placeholder="" class="trace-text text-[22px] w-[115px] border-b-2 border-dotted border-slate-600 bg-transparent focus:
