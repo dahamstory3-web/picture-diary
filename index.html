@@ -26,9 +26,9 @@
     }
     #paper {
       width: 794px;
-      height: 1123px;
+      height: 1122px;
       background: #ffffff;
-      padding: 46px 54px;
+      padding: 44px 50px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.08);
       position: absolute;
       top: 0;
@@ -37,6 +37,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      overflow: hidden;
     }
     .grid-cell {
       border-right: 1.8px solid #222;
@@ -50,6 +51,13 @@
     }
     .grid-cell:last-child {
       border-right: none;
+    }
+    /* 원고지 정서법: 마침표와 쉼표는 칸의 왼쪽 아래에 배치 */
+    .grid-cell.punct-bottom-left {
+      justify-content: flex-start;
+      align-items: flex-end;
+      padding-left: 12px;
+      padding-bottom: 10px;
     }
     .grid-row {
       display: grid;
@@ -77,26 +85,49 @@
       50%, 100% { opacity: 0; }
     }
     @media print {
-      @page { size: A4 portrait; margin: 0; }
-      body { background: #fff !important; }
-      #toolbar, #mobile-hint { display: none !important; }
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      html, body {
+        width: 210mm;
+        height: 296mm;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        overflow: hidden !important;
+      }
+      #toolbar, #mobile-hint {
+        display: none !important;
+      }
       #viewport-area {
         padding: 0 !important;
-        height: auto !important;
-        overflow: visible !important;
+        margin: 0 !important;
+        width: 210mm !important;
+        height: 296mm !important;
+        overflow: hidden !important;
         display: block !important;
       }
       #paper-wrapper {
-        width: 794px !important;
-        height: 1123px !important;
+        width: 210mm !important;
+        height: 296mm !important;
         margin: 0 !important;
+        padding: 0 !important;
       }
       #paper {
+        width: 210mm !important;
+        height: 296mm !important;
+        padding: 12mm 13mm !important;
         transform: none !important;
         box-shadow: none !important;
         position: static !important;
+        overflow: hidden !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
       }
-      .cursor-blink::after { display: none !important; }
+      .cursor-blink::after {
+        display: none !important;
+      }
     }
   </style>
 </head>
@@ -128,24 +159,24 @@
           </div>
         </div>
 
-        <!-- 날짜 / 날씨 / 이름 -->
-        <div class="flex items-center justify-between text-[23px] font-bold text-slate-800 px-1 pb-3">
-          <div class="flex items-center gap-1.5">
-            <span>날짜:</span>
-            <input id="date-input" type="text" class="trace-text text-[22px] w-[215px] border-b-2 border-dotted border-slate-600 bg-transparent focus:outline-none focus:border-indigo-500 text-center" />
+        <!-- 날짜 / 날씨 / 이름 (줄바꿈 방지 고정) -->
+        <div class="flex items-center justify-between text-[21px] font-bold text-slate-800 px-1 pb-3 whitespace-nowrap">
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="whitespace-nowrap">날짜:</span>
+            <input id="date-input" type="text" class="trace-text text-[20px] w-[195px] border-b-2 border-dotted border-slate-600 bg-transparent focus:outline-none focus:border-indigo-500 text-center" />
           </div>
-          <div class="flex items-center gap-1.5">
-            <span>날씨:</span>
-            <span class="text-[24px] tracking-wider text-slate-700">☀ ☁ 🌧 ☂ ⛄ ❄</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="whitespace-nowrap">날씨:</span>
+            <span class="text-[22px] tracking-normal text-slate-700 whitespace-nowrap">☀ ☁ 🌧 ☂ ⛄ ❄</span>
           </div>
-          <div class="flex items-center gap-1.5">
-            <span>이름:</span>
-            <input id="name-input" type="text" placeholder="" class="trace-text text-[22px] w-[115px] border-b-2 border-dotted border-slate-600 bg-transparent focus:outline-none focus:border-indigo-500 text-center" />
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="whitespace-nowrap">이름:</span>
+            <input id="name-input" type="text" placeholder="" class="trace-text text-[20px] w-[105px] border-b-2 border-dotted border-slate-600 bg-transparent focus:outline-none focus:border-indigo-500 text-center" />
           </div>
         </div>
 
         <!-- 그림 그리는 상자 -->
-        <div class="w-full flex-1 min-h-[410px] border-[2.5px] border-slate-900 rounded-2xl relative mb-5 p-3">
+        <div class="w-full flex-1 min-h-[400px] border-[2.5px] border-slate-900 rounded-2xl relative mb-5 p-3">
           <span class="absolute top-2.5 left-3 text-slate-700 text-lg">☆☆</span>
           <span class="absolute top-2.5 right-3 text-slate-700 text-lg">☆☆</span>
           <span class="absolute bottom-2.5 left-3 text-slate-700 text-lg">☆☆</span>
@@ -163,7 +194,7 @@
     </div>
   </main>
 
-  <!-- 숨겨진 실제 입력창 (모바일 키보드 연동용) -->
+  <!-- 숨겨진 실제 입력창 -->
   <textarea id="hidden-input" rows="2" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
     style="position: fixed; left: 0; bottom: 0; width: 100%; height: 1px; opacity: 0; pointer-events: none; z-index: -1; font-size: 16px;"></textarea>
 
@@ -175,26 +206,22 @@
     const gridRowsEl = document.getElementById('grid-rows');
     const hiddenInput = document.getElementById('hidden-input');
     const dateInput = document.getElementById('date-input');
-    const nameInput = document.getElementById('name-input');
     const mobileHint = document.getElementById('mobile-hint');
 
-    // 오늘 날짜 자동 세팅
     const today = new Date();
     dateInput.value = `${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일`;
 
-    // 가로 폭 기준으로만 깔끔하게 스케일 계산 (키보드가 올라와도 종이가 쪼그라들지 않도록)
     function updateScale() {
       const availableWidth = window.innerWidth - 16;
       const scale = Math.min(1, availableWidth / 794);
       paper.style.transform = `scale(${scale})`;
       wrapper.style.width = `${794 * scale}px`;
-      wrapper.style.height = `${1123 * scale}px`;
+      wrapper.style.height = `${1122 * scale}px`;
     }
 
     window.addEventListener('resize', updateScale);
     updateScale();
 
-    // 원고지 규칙 변환 함수
     function formatToManuscript(rawText, totalCells) {
       const cells = [];
       if (!rawText) return cells;
@@ -202,12 +229,10 @@
       const paragraphs = rawText.split('\n');
       paragraphs.forEach((para, pIdx) => {
         if (pIdx > 0) {
-          // 줄바꿈 시 현재 줄 나머지 칸 채우기
           while (cells.length % colsPerRow !== 0 && cells.length < totalCells) {
             cells.push('');
           }
         }
-        // 문단 첫 칸 비우기
         if (cells.length < totalCells) {
           cells.push('');
         }
@@ -215,7 +240,6 @@
         for (let i = 0; i < chars.length; i++) {
           if (cells.length >= totalCells) break;
           const ch = chars[i];
-          // 줄의 맨 첫 칸에 오는 띄어쓰기는 생략
           if (ch === ' ' && cells.length % colsPerRow === 0) {
             continue;
           }
@@ -251,6 +275,15 @@
           const char = cells[idx] || '';
           cellDiv.textContent = char;
 
+          // 마침표, 쉼표 좌측 하단 정렬 적용
+          if (char === '.' || char === ',') {
+            cellDiv.classList.add('punct-bottom-left');
+            if (rowCount === 5) {
+              cellDiv.style.paddingLeft = '10px';
+              cellDiv.style.paddingBottom = '8px';
+            }
+          }
+
           if (isFocused && idx === activeCursorIdx) {
             cellDiv.classList.add('cursor-blink');
           }
@@ -263,7 +296,6 @@
     function focusDiaryInput() {
       hiddenInput.focus();
       renderGrid();
-      // 모바일 키보드가 올라온 뒤 원고지 칸이 화면에 보이도록 스크롤 이동
       setTimeout(() => {
         const gridEl = document.getElementById('grid-container');
         gridEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
