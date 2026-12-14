@@ -140,4 +140,161 @@
           </div>
           <div class="flex items-center gap-1.5">
             <span>이름:</span>
-            <input id="name-input" type="text" placeholder="" class="trace-text text-[22px] w-[115px] border-b-2 border-dotted border-slate-600 bg-transparent focus:
+            <input id="name-input" type="text" placeholder="" class="trace-text text-[22px] w-[115px] border-b-2 border-dotted border-slate-600 bg-transparent focus:outline-none focus:border-indigo-500 text-center" />
+          </div>
+        </div>
+
+        <!-- 그림 그리는 상자 -->
+        <div class="w-full flex-1 min-h-[410px] border-[2.5px] border-slate-900 rounded-2xl relative mb-5 p-3">
+          <span class="absolute top-2.5 left-3 text-slate-700 text-lg">☆☆</span>
+          <span class="absolute top-2.5 right-3 text-slate-700 text-lg">☆☆</span>
+          <span class="absolute bottom-2.5 left-3 text-slate-700 text-lg">☆☆</span>
+          <span class="absolute bottom-2.5 right-3 text-slate-700 text-lg">☆☆</span>
+        </div>
+
+        <!-- 원고지 영역 -->
+        <div id="grid-container" onclick="focusDiaryInput()" class="relative cursor-text">
+          <div id="grid-rows"></div>
+          <div id="mobile-hint" class="mt-2 text-center text-xs text-slate-500 bg-indigo-50/90 border border-indigo-100 rounded-full py-1 px-3 w-fit mx-auto">
+            ✎ 여기를 터치해서 아이가 말한 내용을 입력하세요
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 숨겨진 실제 입력창 (모바일 키보드 연동용) -->
+  <textarea id="hidden-input" rows="2" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+    style="position: fixed; left: 0; bottom: 0; width: 100%; height: 1px; opacity: 0; pointer-events: none; z-index: -1; font-size: 16px;"></textarea>
+
+  <script>
+    let rowCount = 4;
+    const colsPerRow = 8;
+    const paper = document.getElementById('paper');
+    const wrapper = document.getElementById('paper-wrapper');
+    const gridRowsEl = document.getElementById('grid-rows');
+    const hiddenInput = document.getElementById('hidden-input');
+    const dateInput = document.getElementById('date-input');
+    const nameInput = document.getElementById('name-input');
+    const mobileHint = document.getElementById('mobile-hint');
+
+    // 오늘 날짜 자동 세팅
+    const today = new Date();
+    dateInput.value = `${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일`;
+
+    // 가로 폭 기준으로만 깔끔하게 스케일 계산 (키보드가 올라와도 종이가 쪼그라들지 않도록)
+    function updateScale() {
+      const availableWidth = window.innerWidth - 16;
+      const scale = Math.min(1, availableWidth / 794);
+      paper.style.transform = `scale(${scale})`;
+      wrapper.style.width = `${794 * scale}px`;
+      wrapper.style.height = `${1123 * scale}px`;
+    }
+
+    window.addEventListener('resize', updateScale);
+    updateScale();
+
+    // 원고지 규칙 변환 함수
+    function formatToManuscript(rawText, totalCells) {
+      const cells = [];
+      if (!rawText) return cells;
+
+      const paragraphs = rawText.split('\n');
+      paragraphs.forEach((para, pIdx) => {
+        if (pIdx > 0) {
+          // 줄바꿈 시 현재 줄 나머지 칸 채우기
+          while (cells.length % colsPerRow !== 0 && cells.length < totalCells) {
+            cells.push('');
+          }
+        }
+        // 문단 첫 칸 비우기
+        if (cells.length < totalCells) {
+          cells.push('');
+        }
+        const chars = Array.from(para);
+        for (let i = 0; i < chars.length; i++) {
+          if (cells.length >= totalCells) break;
+          const ch = chars[i];
+          // 줄의 맨 첫 칸에 오는 띄어쓰기는 생략
+          if (ch === ' ' && cells.length % colsPerRow === 0) {
+            continue;
+          }
+          cells.push(ch);
+        }
+      });
+      return cells;
+    }
+
+    function renderGrid() {
+      const totalCells = rowCount * colsPerRow;
+      const text = hiddenInput.value;
+      const cells = formatToManuscript(text, totalCells);
+      const isFocused = document.activeElement === hiddenInput;
+
+      mobileHint.style.display = text.length > 0 ? 'none' : 'block';
+      gridRowsEl.innerHTML = '';
+
+      let activeCursorIdx = cells.length;
+      if (activeCursorIdx >= totalCells) activeCursorIdx = totalCells - 1;
+
+      for (let r = 0; r < rowCount; r++) {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'grid-row';
+        rowDiv.style.height = rowCount === 5 ? '68px' : '82px';
+
+        for (let c = 0; c < colsPerRow; c++) {
+          const idx = r * colsPerRow + c;
+          const cellDiv = document.createElement('div');
+          cellDiv.className = 'grid-cell trace-text';
+          if (rowCount === 5) cellDiv.style.fontSize = '38px';
+
+          const char = cells[idx] || '';
+          cellDiv.textContent = char;
+
+          if (isFocused && idx === activeCursorIdx) {
+            cellDiv.classList.add('cursor-blink');
+          }
+          rowDiv.appendChild(cellDiv);
+        }
+        gridRowsEl.appendChild(rowDiv);
+      }
+    }
+
+    function focusDiaryInput() {
+      hiddenInput.focus();
+      renderGrid();
+      // 모바일 키보드가 올라온 뒤 원고지 칸이 화면에 보이도록 스크롤 이동
+      setTimeout(() => {
+        const gridEl = document.getElementById('grid-container');
+        gridEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 300);
+    }
+
+    function setRows(n) {
+      rowCount = n;
+      document.getElementById('btn-4rows').className = n === 4
+        ? 'px-2.5 py-1 rounded-md font-semibold bg-white text-indigo-600 shadow-sm transition'
+        : 'px-2.5 py-1 rounded-md font-semibold text-slate-600 transition';
+      document.getElementById('btn-5rows').className = n === 5
+        ? 'px-2.5 py-1 rounded-md font-semibold bg-white text-indigo-600 shadow-sm transition'
+        : 'px-2.5 py-1 rounded-md font-semibold text-slate-600 transition';
+      renderGrid();
+    }
+
+    function clearDiary() {
+      hiddenInput.value = '';
+      renderGrid();
+    }
+
+    hiddenInput.addEventListener('input', () => {
+      renderGrid();
+      const gridEl = document.getElementById('grid-container');
+      gridEl.scrollIntoView({ behavior: 'nearest', block: 'center' });
+    });
+    hiddenInput.addEventListener('focus', renderGrid);
+    hiddenInput.addEventListener('blur', renderGrid);
+
+    renderGrid();
+  </script>
+</body>
+</html>
