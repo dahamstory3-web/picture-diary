@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>그림일기</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -292,20 +293,38 @@
       z-index: 1;
     }
 
+    /* 그림 란 내부 2개 버튼 그룹 (실사용 업로드 + 시연용 AI 생성) */
+    .pic-action-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.4cqw;
+      z-index: 3;
+      padding: 2cqw;
+    }
+
+    .pic-btn-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.6cqw;
+      flex-wrap: wrap;
+    }
+
     .btn-upload-picture {
       position: relative;
       display: inline-flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 0.6cqw;
-      padding: 2.2cqw 3.8cqw;
-      border: 1.8px dashed #cbd5e1;
+      gap: 0.7cqw;
+      padding: 1.8cqw 2.8cqw;
+      border: 1.6px solid #cbd5e1;
       border-radius: 12px;
-      background: #fafafa;
-      color: #475569;
+      background: #ffffff;
+      color: #334155;
+      font-size: 2cqw;
+      font-weight: 700;
       cursor: pointer;
-      z-index: 3;
       transition: all 0.15s;
     }
 
@@ -324,14 +343,66 @@
       cursor: pointer;
     }
 
-    .btn-upload-picture .up-main {
-      font-size: 2.2cqw;
+    .btn-proto-ai {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7cqw;
+      padding: 1.8cqw 2.8cqw;
+      border: 1.6px solid #ddd6fe;
+      border-radius: 12px;
+      background: #f5f3ff;
+      color: var(--primary);
+      font-size: 2cqw;
       font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
     }
 
-    .btn-upload-picture .up-sub {
-      font-size: 1.55cqw;
+    .btn-proto-ai:hover {
+      background: #ede9fe;
+      border-color: var(--primary);
+    }
+
+    .pic-helper-sub {
+      font-size: 1.5cqw;
       color: #94a3b8;
+      text-align: center;
+    }
+
+    /* 시연용 AI 생성 로딩 오버레이 */
+    .ai-loading-box {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.4cqw;
+      z-index: 4;
+      text-align: center;
+    }
+
+    .spinner {
+      width: 4.5cqw;
+      height: 4.5cqw;
+      border: 3px solid #e4e4e7;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      font-size: 1.9cqw;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .loading-sub {
+      font-size: 1.45cqw;
+      color: #71717a;
     }
 
     .btn-remove-pic {
@@ -424,7 +495,6 @@
       50%, 100% { opacity: 0; }
     }
 
-    /* 일반 칸에 단독으로 찍히는 문장부호 (좌측 하단) */
     .m-punct-solo {
       position: absolute;
       left: 18%;
@@ -436,7 +506,6 @@
       line-height: 1;
     }
 
-    /* 줄 끝(8번째 칸) 글자 오른쪽 아래에 붙는 문장부호 */
     .m-punct-attached {
       position: absolute;
       right: 12%;
@@ -480,7 +549,8 @@
         overflow: hidden !important;
       }
       .top-bar,
-      .btn-upload-picture,
+      .pic-action-group,
+      .ai-loading-box,
       .btn-remove-pic,
       .bottom-tip-badge {
         display: none !important;
@@ -558,17 +628,31 @@
         </div>
       </div>
 
+      <!-- 그림 란: 실사용 업로드 + 시연용 AI 자동 생성 버튼 -->
       <div class="drawing-box">
         <span class="corner-stars cs-tl">☆☆</span>
         <span class="corner-stars cs-tr">☆☆</span>
         <span class="corner-stars cs-bl">☆☆</span>
         <span class="corner-stars cs-br">☆☆</span>
 
-        <label class="btn-upload-picture" id="uploadBtnLabel">
-          <input type="file" id="picFileInput" accept="image/*" onchange="handlePicUpload(event)" />
-          <span class="up-main">📸 그림 올리기</span>
-          <span class="up-sub">비워두면 빈 칸으로 인쇄됩니다</span>
-        </label>
+        <div class="pic-action-group" id="picActionGroup">
+          <div class="pic-btn-row">
+            <label class="btn-upload-picture">
+              <input type="file" id="picFileInput" accept="image/*" onchange="handlePicUpload(event)" />
+              <span>📸 그림 올리기</span>
+            </label>
+            <button type="button" class="btn-proto-ai" onclick="runPrototypeAiDraw()">
+              <span>✨ 본문으로 그림 생성 (시연)</span>
+            </button>
+          </div>
+          <div class="pic-helper-sub">직접 그림을 올리거나, 본문 입력 후 시연 버튼을 눌러 컬러링 도안을 생성해보세요</div>
+        </div>
+
+        <div class="ai-loading-box" id="aiLoadingBox">
+          <div class="spinner"></div>
+          <div class="loading-text">AI가 일기 본문을 읽고 컬러링 선화를 그리는 중...</div>
+          <div class="loading-sub" id="loadingPromptPreview"></div>
+        </div>
 
         <img id="uploadedPic" src="" alt="그림일기 삽화" />
         <button type="button" class="btn-remove-pic" id="removePicBtn" onclick="removePic()">그림 지우기</button>
@@ -609,16 +693,21 @@
       if (!active) btn.classList.add('selected');
     }
 
+    function showPicture(src) {
+      const img = document.getElementById('uploadedPic');
+      img.src = src;
+      img.style.display = 'block';
+      document.getElementById('picActionGroup').style.display = 'none';
+      document.getElementById('aiLoadingBox').style.display = 'none';
+      document.getElementById('removePicBtn').style.display = 'block';
+    }
+
     function handlePicUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function(e) {
-        const img = document.getElementById('uploadedPic');
-        img.src = e.target.result;
-        img.style.display = 'block';
-        document.getElementById('uploadBtnLabel').style.display = 'none';
-        document.getElementById('removePicBtn').style.display = 'block';
+        showPicture(e.target.result);
       };
       reader.readAsDataURL(file);
     }
@@ -628,7 +717,8 @@
       const img = document.getElementById('uploadedPic');
       img.src = '';
       img.style.display = 'none';
-      document.getElementById('uploadBtnLabel').style.display = 'inline-flex';
+      document.getElementById('aiLoadingBox').style.display = 'none';
+      document.getElementById('picActionGroup').style.display = 'flex';
       document.getElementById('removePicBtn').style.display = 'none';
     }
 
@@ -648,24 +738,118 @@
     }
 
     /**
-     * 한국어 원고지 정서법 규칙 적용:
-     * 1. 문단 시작(0번 칸)은 무조건 1칸 띄어쓰기
-     * 2. 줄의 맨 첫 칸(col === 0, 즉 idx % 8 === 0)에는 어절 사이 띄어쓰기(공백)가 오지 않고 글자가 바로 시작됨
-     * 3. 줄의 맨 끝 칸(col === 7)에 글자가 들어간 바로 뒤에 마침표(.)나 쉼표(,)가 오면,
-     *    다음 줄 첫 칸으로 넘어가지 않고 해당 줄 마지막 칸 글자의 오른쪽 아래에 함께 표기됨
+     * 포트폴리오·지인 시연용 컬러링 선화 생성 시뮬레이터 (API 과금 0원)
+     * 일기 본문 키워드를 분석하여 맞춤형 흑백 컬러링 SVG 일러스트를 생성합니다.
+     */
+    function buildColoringSvgDataUrl(diaryText) {
+      const text = diaryText.trim();
+      let sceneSvg = '';
+
+      if (/영화|산타|극장|스타필드|팝콘/.test(text)) {
+        // 영화관 & 산타 스크린 컬러링 도안
+        sceneSvg = `
+          <rect x="60" y="38" width="480" height="215" rx="12" fill="none" stroke="#18181b" stroke-width="3"/>
+          <rect x="82" y="55" width="436" height="165" rx="6" fill="none" stroke="#18181b" stroke-width="2.5"/>
+          <text x="300" y="92" text-anchor="middle" font-size="22" font-weight="bold" fill="none" stroke="#18181b" stroke-width="1.3">MISSION SANTA</text>
+          <circle cx="300" cy="142" r="26" fill="none" stroke="#18181b" stroke-width="2.5"/>
+          <polygon points="274,126 300,98 326,126" fill="none" stroke="#18181b" stroke-width="2.5"/>
+          <circle cx="300" cy="95" r="5" fill="none" stroke="#18181b" stroke-width="2"/>
+          <circle cx="291" cy="138" r="2.5" fill="#18181b"/>
+          <circle cx="309" cy="138" r="2.5" fill="#18181b"/>
+          <path d="M276,152 Q300,178 324,152" fill="none" stroke="#18181b" stroke-width="2.5"/>
+          <g stroke="#18181b" stroke-width="2.5" fill="#ffffff">
+            <circle cx="150" cy="272" r="22"/><path d="M124,335 Q150,296 176,335 Z"/>
+            <circle cx="225" cy="268" r="22"/><path d="M199,335 Q225,292 251,335 Z"/>
+            <circle cx="300" cy="272" r="22"/><path d="M274,335 Q300,296 326,335 Z"/>
+            <circle cx="375" cy="268" r="22"/><path d="M349,335 Q375,292 401,335 Z"/>
+            <circle cx="450" cy="272" r="22"/><path d="M424,335 Q450,296 476,335 Z"/>
+          </g>
+          <path d="M105,335 L495,335" stroke="#18181b" stroke-width="3"/>
+        `;
+      } else if (/공원|산책|놀이터|꽃|나무|자전거|소풍/.test(text)) {
+        // 공원 산책 컬러링 도안
+        sceneSvg = `
+          <circle cx="495" cy="75" r="28" fill="none" stroke="#18181b" stroke-width="2.5"/>
+          <path d="M90,115 Q115,90 145,105 Q175,90 195,115 Q175,132 110,132 Z" fill="none" stroke="#18181b" stroke-width="2.3"/>
+          <path d="M45,295 Q220,235 360,280 Q470,310 555,270" fill="none" stroke="#18181b" stroke-width="2.5"/>
+          <rect x="115" y="185" width="18" height="90" fill="none" stroke="#18181b" stroke-width="2.5"/>
+          <circle cx="124" cy="155" r="46" fill="#ffffff" stroke="#18181b" stroke-width="2.5"/>
+          <circle cx="275" cy="235" r="24" fill="#ffffff" stroke="#18181b" stroke-width="2.5"/>
+          <path d="M245,320 Q275,262 305,320 Z" fill="#ffffff" stroke="#18181b" stroke-width="2.5"/>
+          <circle cx="267" cy="231" r="2.5" fill="#18181b"/><circle cx="283" cy="231" r="2.5" fill="#18181b"/>
+          <path d="M268,243 Q275,250 282,243" fill="none" stroke="#18181b" stroke-width="2"/>
+          <circle cx="355" cy="245" r="20" fill="#ffffff" stroke="#18181b" stroke-width="2.5"/>
+          <path d="M330,320 Q355,268 380,320 Z" fill="#ffffff" stroke="#18181b" stroke-width="2.5"/>
+          <circle cx="349" cy="242" r="2.2" fill="#18181b"/><circle cx="361" cy="242" r="2.2" fill="#18181b"/>
+          <path d="M349,252 Q355,258 361,252" fill="none" stroke="#18181b" stroke-width="2"/>
+        `;
+      } else {
+        // 기본 즐거운 하루 컬러링 도안
+        sceneSvg = `
+          <circle cx="110" cy="78" r="26" fill="none" stroke="#18181b" stroke-width="2.5"/>
+          <g stroke="#18181b" stroke-width="2.3">
+            <line x1="110" y1="38" x2="110" y2="46"/><line x1="110" y1="110" x2="110" y2="118"/>
+            <line x1="70" y1="78" x2="78" y2="78"/><line x1="142" y1="78" x2="150" y2="78"/>
+          </g>
+          <polygon points="365,145 445,88 525,145" fill="#ffffff" stroke="#18181b" stroke-width="2.5"/>
+          <rect x="380" y="145" width="130" height="115" fill="#ffffff" stroke="#18181b" stroke-width="2.5"/>
+          <rect x="428" y="195" width="34" height="65" fill="#ffffff" stroke="#18181b" stroke-width="2.3"/>
+          <circle cx="215" cy="195" r="34" fill="#ffffff" stroke="#18181b" stroke-width="2.8"/>
+          <circle cx="203" cy="189" r="3.2" fill="#18181b"/>
+          <circle cx="227" cy="189" r="3.2" fill="#18181b"/>
+          <path d="M202,205 Q215,219 228,205" fill="none" stroke="#18181b" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M172,315 Q215,232 258,315 Z" fill="#ffffff" stroke="#18181b" stroke-width="2.8"/>
+          <path d="M55,315 L545,315" stroke="#18181b" stroke-width="2.6"/>
+        `;
+      }
+
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 380" width="600" height="380">
+          <rect width="600" height="380" fill="#ffffff"/>
+          ${sceneSvg}
+        </svg>
+      `;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function runPrototypeAiDraw() {
+      const rawText = document.getElementById('diaryTyper').value.trim();
+      const sampleText = rawText || '오늘 어린이집 친구들이랑 스타필드 가서 미션산타 영화를 봤어요.';
+
+      // 본문이 비어있으면 시연용 샘플 문장 자동 채움
+      if (!rawText) {
+        document.getElementById('diaryTyper').value = sampleText;
+        renderGrid();
+      }
+
+      document.getElementById('picActionGroup').style.display = 'none';
+      const loadingBox = document.getElementById('aiLoadingBox');
+      document.getElementById('loadingPromptPreview').textContent = `프롬프트: "${sampleText}" (흑백 컬러링 선화)`;
+      loadingBox.style.display = 'flex';
+
+      setTimeout(() => {
+        const dataUrl = buildColoringSvgDataUrl(sampleText);
+        showPicture(dataUrl);
+      }, 1300);
+    }
+
+    /**
+     * 한국어 원고지 정서법 규칙:
+     * 1. 문단 첫 칸(0번 인덱스)은 무조건 1칸 띄어쓰기
+     * 2. 줄의 맨 첫 칸(col === 0)에는 어절 사이 띄어쓰기가 오지 않고 글자가 바로 시작됨
+     * 3. 줄의 맨 끝 칸(col === 7) 글자 바로 뒤에 문장부호(.,!?)가 오면 다음 줄로 넘기지 않고
+     *    해당 줄 마지막 칸 글자의 오른쪽 아래에 함께 표기됨
      */
     function buildManuscriptCells(rawText) {
       const cells = [];
       const punctRegex = /[.,!?]/;
       const trimmedStart = rawText.replace(/^\s+/, '');
 
-      // 문단 첫 칸(0번 인덱스) 비우기
       cells.push({ char: '', isPunct: false, attachedPunct: '' });
 
       for (let i = 0; i < trimmedStart.length; i++) {
         const ch = trimmedStart[i];
 
-        // 줄바꿈(Enter) 입력 시 새 문단으로 처리: 다음 줄 첫 칸 비우고 둘째 칸부터 시작
         if (ch === '\n') {
           while (cells.length % COLS !== 0) {
             cells.push({ char: '', isPunct: false, attachedPunct: '' });
@@ -674,12 +858,10 @@
           continue;
         }
 
-        // 띄어쓰기 처리: 줄의 첫 번째 칸(col === 0)에 걸리는 띄어쓰기는 정서법상 생략
         if (ch === ' ') {
           if (cells.length % COLS === 0) {
             continue;
           }
-          // 연속 띄어쓰기 방지
           const prev = cells[cells.length - 1];
           if (prev && prev.char === '' && !prev.isPunct) {
             continue;
@@ -688,9 +870,7 @@
           continue;
         }
 
-        // 문장부호(.,!?) 처리
         if (punctRegex.test(ch)) {
-          // 직전 칸이 줄의 맨 끝 칸(col === 7)이고 글자가 들어있다면 그 칸에 함께 표기
           if (cells.length > 0 && cells.length % COLS === 0) {
             const lastCell = cells[cells.length - 1];
             if (lastCell.char !== '' && !lastCell.isPunct && !lastCell.attachedPunct) {
@@ -702,7 +882,6 @@
           continue;
         }
 
-        // 일반 글자
         cells.push({ char: ch, isPunct: false, attachedPunct: '' });
       }
 
