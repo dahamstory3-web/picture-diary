@@ -1,332 +1,657 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>그림일기 학습지</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>그림일기</title>
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --primary: #5b46e8;
+      --primary-hover: #4834d4;
+      --bg: #eef0f4;
+      --text: #18181b;
+      --text-muted: #71717a;
+      --border: #d4d4d8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       margin: 0;
-      background-color: #eef0f4;
-      font-family: 'Gowun Dodum', sans-serif;
-      overflow-x: hidden;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
     }
-    .title-font {
-      font-family: 'Jua', sans-serif;
-    }
-    .trace-text {
-      color: #bdbdbd;
-      font-family: 'Gowun Dodum', sans-serif;
-      letter-spacing: -0.02em;
-    }
-    #paper {
-      width: 794px;
-      height: 1122px;
+
+    /* 상단 헤더 바 (11048.jpg 그대로) */
+    .top-bar {
+      width: 100%;
       background: #ffffff;
-      padding: 44px 50px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-      position: absolute;
+      border-bottom: 1px solid #e4e4e7;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      position: sticky;
       top: 0;
-      left: 0;
-      transform-origin: top left;
+      z-index: 50;
+    }
+
+    .app-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #18181b;
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 4줄 / 5줄 세그먼트 토글 */
+    .row-toggle {
+      display: inline-flex;
+      background: #f4f4f5;
+      border: 1px solid #e4e4e7;
+      border-radius: 10px;
+      padding: 3px;
+    }
+
+    .row-toggle button {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #71717a;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .row-toggle button.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-clear {
+      background: #ffffff;
+      border: 1px solid #d4d4d8;
+      color: #3f3f46;
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-clear:active {
+      background: #f4f4f5;
+    }
+
+    .btn-print {
+      background: var(--primary);
+      border: none;
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-print:active {
+      background: var(--primary-hover);
+    }
+
+    /* A4 도화지 컨테이너 */
+    .page-wrap {
+      width: 100%;
+      max-width: 780px;
+      padding: 16px 14px 36px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .a4-sheet {
+      width: 100%;
+      aspect-ratio: 1 / 1.4142;
+      background: #ffffff;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      padding: 6.5% 7% 5.5%;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      overflow: hidden;
+      position: relative;
+      container-type: inline-size;
     }
-    .grid-cell {
-      border-right: 1.8px solid #222;
+
+    /* ✦ 그림 일기 ✦ 윤곽선 타이틀 */
+    .sheet-title-row {
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 46px;
+      gap: 2.2cqw;
+      margin-bottom: 2.5cqw;
+    }
+
+    .star-diamond {
+      color: #312e81;
+      font-size: 2.5cqw;
       line-height: 1;
+    }
+
+    .outlined-title {
+      margin: 0;
+      font-size: 6.2cqw;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: #ffffff;
+      -webkit-text-stroke: 1.6px #18181b;
+      text-shadow: 0 1px 0 #18181b;
+      line-height: 1.1;
+    }
+
+    /* 날짜 · 날씨 · 이름 메타 줄 */
+    .meta-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 2.45cqw;
+      font-weight: 700;
+      color: #18181b;
+      margin-bottom: 2cqw;
+      gap: 1.5cqw;
+    }
+
+    .meta-group {
+      display: flex;
+      align-items: center;
+      gap: 0.8cqw;
+    }
+
+    .meta-dotted-input {
+      border: none;
+      border-bottom: 1.5px dotted #71717a;
+      background: transparent;
+      font-family: inherit;
+      font-size: 2.35cqw;
+      font-weight: 600;
+      color: #3f3f46;
+      text-align: center;
+      padding: 0 0.6cqw 0.3cqw;
+      outline: none;
+    }
+
+    .meta-dotted-input:focus {
+      border-bottom-color: var(--primary);
+      background: #f5f3ff;
+    }
+
+    #dateInput {
+      width: 24cqw;
+    }
+
+    #nameInput {
+      width: 16cqw;
+    }
+
+    /* 날씨 아이콘 6개 선택 */
+    .weather-icons {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7cqw;
+    }
+
+    .w-item {
+      width: 3.4cqw;
+      height: 3.4cqw;
+      border-radius: 50%;
+      border: 1.8px solid transparent;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.3cqw;
+      padding: 0;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .w-item.selected {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.06);
+    }
+
+    /* 그림 칸 (네 모서리 ☆☆ + 그림 넣기 버튼만 배치) */
+    .drawing-box {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      border: 1.8px solid #18181b;
+      border-radius: 10px;
+      margin-bottom: 2.4cqw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .corner-stars {
+      position: absolute;
+      font-size: 2.1cqw;
+      color: #52525b;
+      letter-spacing: 0.1em;
+      pointer-events: none;
+      z-index: 2;
+      user-select: none;
+    }
+
+    .cs-tl { top: 1.6cqw; left: 2cqw; }
+    .cs-tr { top: 1.6cqw; right: 2cqw; }
+    .cs-bl { bottom: 1.6cqw; left: 2cqw; }
+    .cs-br { bottom: 1.6cqw; right: 2cqw; }
+
+    .drawing-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+      z-index: 1;
+    }
+
+    /* 그림 란 내부 이미지 업로드 버튼 */
+    .btn-upload-picture {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6cqw;
+      padding: 2.2cqw 3.8cqw;
+      border: 1.8px dashed #cbd5e1;
+      border-radius: 12px;
+      background: #fafafa;
+      color: #475569;
+      cursor: pointer;
+      z-index: 3;
+      transition: all 0.15s;
+    }
+
+    .btn-upload-picture:hover {
+      border-color: var(--primary);
+      background: #f5f3ff;
+      color: var(--primary);
+    }
+
+    .btn-upload-picture input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .btn-upload-picture .up-main {
+      font-size: 2.2cqw;
+      font-weight: 700;
+    }
+
+    .btn-upload-picture .up-sub {
+      font-size: 1.55cqw;
+      color: #94a3b8;
+    }
+
+    .btn-remove-pic {
+      display: none;
+      position: absolute;
+      top: 1.4cqw;
+      right: 7cqw;
+      background: rgba(24, 24, 27, 0.72);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 0.7cqw 1.4cqw;
+      font-size: 1.6cqw;
+      font-weight: 600;
+      cursor: pointer;
+      z-index: 4;
+    }
+
+    /* 하단 원고지 영역 (10칸 x 4줄 또는 5줄) */
+    .manuscript-wrap {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2cqw;
+      cursor: text;
+    }
+
+    .hidden-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      z-index: 5;
+      border: none;
+      resize: none;
+      cursor: text;
+      font-size: 16px;
+    }
+
+    .m-row {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      width: 100%;
+      border-top: 1.5px solid #18181b;
+      border-left: 1.5px solid #18181b;
+    }
+
+    .m-cell {
+      aspect-ratio: 1 / 1;
+      border-right: 1.5px solid #18181b;
+      border-bottom: 1.5px solid #18181b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.6cqw;
+      font-weight: 700;
+      color: #18181b;
       position: relative;
       user-select: none;
     }
-    .grid-cell:last-child {
-      border-right: none;
-    }
-    .grid-cell.punct-bottom-left {
-      justify-content: flex-start;
-      align-items: flex-end;
-      padding-left: 12px;
-      padding-bottom: 10px;
-    }
-    .grid-row {
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      border: 1.8px solid #222;
-      margin-bottom: 10px;
-      height: 82px;
-      background: #fff;
-    }
-    .grid-row:last-child {
-      margin-bottom: 0;
-    }
-    .cursor-blink::after {
-      content: '';
+
+    .m-cell.active-cursor::after {
+      content: "";
       position: absolute;
-      right: 12%;
+      right: 15%;
       top: 22%;
-      height: 56%;
+      bottom: 22%;
       width: 2px;
-      background-color: #4f46e5;
+      background: var(--primary);
       animation: blink 1s infinite;
     }
+
     @keyframes blink {
       0%, 49% { opacity: 1; }
       50%, 100% { opacity: 0; }
     }
+
+    .m-punct {
+      position: absolute;
+      left: 15%;
+      bottom: 10%;
+      font-size: 3.3cqw;
+      font-weight: 700;
+    }
+
+    /* 하단 힌트 캡슐 배지 (11048.jpg 하단 중앙) */
+    .bottom-tip-badge {
+      position: absolute;
+      bottom: 2.2cqw;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #f4f4f5;
+      color: #71717a;
+      font-size: 1.65cqw;
+      font-weight: 600;
+      padding: 0.7cqw 2.2cqw;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* 인쇄 전용 스타일 */
     @media print {
-      @page {
-        size: A4 portrait;
-        margin: 0;
+      body {
+        background: #ffffff;
+        padding: 0;
       }
-      html, body {
-        width: 210mm !important;
-        height: 282mm !important;
-        min-height: 0 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        background: #fff !important;
-        overflow: hidden !important;
-      }
-      #toolbar, #mobile-hint, #hidden-input {
+      .top-bar,
+      .btn-upload-picture,
+      .btn-remove-pic,
+      .bottom-tip-badge {
         display: none !important;
       }
-      #viewport-area {
-        padding: 0 !important;
-        margin: 0 !important;
-        width: 210mm !important;
-        height: 282mm !important;
-        overflow: hidden !important;
-        display: block !important;
+      .page-wrap {
+        max-width: none;
+        padding: 0;
       }
-      #paper-wrapper {
-        width: 210mm !important;
-        height: 282mm !important;
-        margin: 0 !important;
-        padding: 0 !important;
+      .a4-sheet {
+        width: 210mm;
+        height: 297mm;
+        box-shadow: none;
+        padding: 14mm 15mm 14mm;
       }
-      #paper {
-        position: fixed !important;
-        top: 0 !important;
-        left: 0 !important;
-        width: 210mm !important;
-        height: 282mm !important;
-        padding: 10mm 13mm !important;
-        transform: none !important;
-        box-shadow: none !important;
-        overflow: hidden !important;
-      }
-      .cursor-blink::after {
+      .m-cell.active-cursor::after {
         display: none !important;
       }
     }
   </style>
 </head>
-<body class="flex flex-col min-h-screen">
-
-  <!-- 상단 툴바 -->
-  <header id="toolbar" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3 py-2.5 flex items-center justify-between gap-2">
-    <h1 class="title-font text-lg sm:text-xl text-slate-800 whitespace-nowrap shrink-0">그림일기</h1>
-    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-      <div class="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs sm:text-sm">
-        <button id="btn-4rows" onclick="setRows(4)" class="px-2.5 py-1 rounded-md font-semibold bg-white text-indigo-600 shadow-sm transition">4줄</button>
-        <button id="btn-5rows" onclick="setRows(5)" class="px-2.5 py-1 rounded-md font-semibold text-slate-600 transition">5줄</button>
+<body>
+  <!-- 상단 컨트롤 바 -->
+  <header class="top-bar">
+    <h1 class="app-title">그림일기</h1>
+    <div class="top-controls">
+      <div class="row-toggle" role="group" aria-label="줄 수 선택">
+        <button type="button" id="btn4Rows" class="active" onclick="setRows(4)">4줄</button>
+        <button type="button" id="btn5Rows" onclick="setRows(5)">5줄</button>
       </div>
-      <button onclick="clearDiary()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium whitespace-nowrap">지우기</button>
-      <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm whitespace-nowrap">인쇄하기</button>
+      <button type="button" class="btn-clear" onclick="clearSheet()">지우기</button>
+      <button type="button" class="btn-print" onclick="window.print()">인쇄하기</button>
     </div>
   </header>
 
-  <!-- 본문 영역 -->
-  <main id="viewport-area" class="flex-1 flex flex-col items-center justify-start pt-3 pb-10 px-2 overflow-y-auto">
-    <div id="paper-wrapper" class="relative mx-auto">
-      <div id="paper">
-        <!-- 제목 -->
-        <div class="text-center pt-1 pb-2">
-          <div class="inline-flex items-center gap-3">
-            <span class="text-2xl text-slate-700">✦</span>
-            <h2 class="title-font text-[54px] tracking-widest text-white" style="-webkit-text-stroke: 2.2px #222; text-shadow: 2px 2px 0 #222;">그림 일기</h2>
-            <span class="text-2xl text-slate-700">✦</span>
-          </div>
+  <!-- A4 그림일기 학습지 본체 -->
+  <main class="page-wrap">
+    <div class="a4-sheet">
+      <div>
+        <!-- 타이틀 -->
+        <div class="sheet-title-row">
+          <span class="star-diamond">✦</span>
+          <h2 class="outlined-title">그림 일기</h2>
+          <span class="star-diamond">✦</span>
         </div>
 
         <!-- 날짜 / 날씨 / 이름 -->
-        <div class="flex items-center justify-between text-[21px] font-bold text-slate-800 px-1 pb-3 whitespace-nowrap">
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="whitespace-nowrap">날짜:</span>
-            <input id="date-input" type="text" class="trace-text text-[20px] w-[195px] border-b-2 border-dotted border-slate-600 bg-transparent focus:outline-none focus:border-indigo-500 text-center" />
+        <div class="meta-line">
+          <div class="meta-group">
+            <span>날짜:</span>
+            <input type="text" id="dateInput" class="meta-dotted-input" value="2026년 12월 15일" aria-label="날짜" />
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="whitespace-nowrap">날씨:</span>
-            <span class="text-[22px] tracking-normal text-slate-700 whitespace-nowrap">☀ ☁ 🌧 ☂ ⛄ ❄</span>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="whitespace-nowrap">이름:</span>
-            <input id="name-input" type="text" placeholder="" class="trace-text text-[20px] w-[105px] border-b-2 border-dotted border-slate-600 bg-transparent focus:outline-none focus:border-indigo-500 text-center" />
-          </div>
-        </div>
 
-        <!-- 그림 그리는 상자 -->
-        <div class="w-full flex-1 min-h-[380px] border-[2.5px] border-slate-900 rounded-2xl relative mb-5 p-3">
-          <span class="absolute top-2.5 left-3 text-slate-700 text-lg">☆☆</span>
-          <span class="absolute top-2.5 right-3 text-slate-700 text-lg">☆☆</span>
-          <span class="absolute bottom-2.5 left-3 text-slate-700 text-lg">☆☆</span>
-          <span class="absolute bottom-2.5 right-3 text-slate-700 text-lg">☆☆</span>
-        </div>
+          <div class="meta-group">
+            <span>날씨:</span>
+            <div class="weather-icons">
+              <button type="button" class="w-item" onclick="selectWeather(this)" aria-label="맑음">☀️</button>
+              <button type="button" class="w-item" onclick="selectWeather(this)" aria-label="구름">☁️</button>
+              <button type="button" class="w-item" onclick="selectWeather(this)" aria-label="비">🌧️</button>
+              <button type="button" class="w-item" onclick="selectWeather(this)" aria-label="우산">☂️</button>
+              <button type="button" class="w-item" onclick="selectWeather(this)" aria-label="눈사람">⛄</button>
+              <button type="button" class="w-item" onclick="selectWeather(this)" aria-label="눈꽃">❄️</button>
+            </div>
+          </div>
 
-        <!-- 원고지 영역 -->
-        <div id="grid-container" onclick="focusDiaryInput()" class="relative cursor-text">
-          <div id="grid-rows"></div>
-          <div id="mobile-hint" class="mt-2 text-center text-xs text-slate-500 bg-indigo-50/90 border border-indigo-100 rounded-full py-1 px-3 w-fit mx-auto">
-            ✎ 여기를 터치해서 아이가 말한 내용을 입력하세요
+          <div class="meta-group">
+            <span>이름:</span>
+            <input type="text" id="nameInput" class="meta-dotted-input" value="" aria-label="이름" />
           </div>
         </div>
       </div>
+
+      <!-- 그림 란 (이미지 올리기 버튼만 포함) -->
+      <div class="drawing-box">
+        <span class="corner-stars cs-tl">☆☆</span>
+        <span class="corner-stars cs-tr">☆☆</span>
+        <span class="corner-stars cs-bl">☆☆</span>
+        <span class="corner-stars cs-br">☆☆</span>
+
+        <label class="btn-upload-picture" id="uploadBtnLabel">
+          <input type="file" id="picFileInput" accept="image/*" onchange="handlePicUpload(event)" />
+          <span class="up-main">📸 그림 올리기</span>
+          <span class="up-sub">비워두면 빈 칸으로 인쇄됩니다</span>
+        </label>
+
+        <img id="uploadedPic" src="" alt="그림일기 삽화" />
+        <button type="button" class="btn-remove-pic" id="removePicBtn" onclick="removePic()">그림 지우기</button>
+      </div>
+
+      <!-- 원고지 영역 (10칸 x 4줄 또는 5줄) -->
+      <div class="manuscript-wrap" id="manuscriptWrap">
+        <textarea
+          id="diaryTyper"
+          class="hidden-input"
+          maxlength="80"
+          oninput="renderGrid()"
+          onfocus="setFocus(true)"
+          onblur="setFocus(false)"
+          aria-label="일기 내용 입력"
+        ></textarea>
+        <div id="gridContainer" style="display: flex; flex-direction: column; gap: 1.2cqw;"></div>
+      </div>
+
+      <!-- 하단 안내 캡슐 (인쇄 시 숨김) -->
+      <div class="bottom-tip-badge" id="tipBadge">✎ 여기를 터치해서 아이가 말한 내용을 입력하세요</div>
     </div>
   </main>
 
-  <!-- 숨겨진 실제 입력창 -->
-  <textarea id="hidden-input" rows="2" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
-    style="position: fixed; left: 0; bottom: 0; width: 100%; height: 1px; opacity: 0; pointer-events: none; z-index: -1; font-size: 16px;"></textarea>
-
   <script>
-    let rowCount = 4;
-    const colsPerRow = 8;
-    const paper = document.getElementById('paper');
-    const wrapper = document.getElementById('paper-wrapper');
-    const gridRowsEl = document.getElementById('grid-rows');
-    const hiddenInput = document.getElementById('hidden-input');
-    const dateInput = document.getElementById('date-input');
-    const mobileHint = document.getElementById('mobile-hint');
+    const COLS = 10;
+    let totalRows = 4;
+    let isTyping = false;
 
-    const today = new Date();
-    dateInput.value = `${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일`;
-
-    function updateScale() {
-      const availableWidth = window.innerWidth - 16;
-      const scale = Math.min(1, availableWidth / 794);
-      paper.style.transform = `scale(${scale})`;
-      wrapper.style.width = `${794 * scale}px`;
-      wrapper.style.height = `${1122 * scale}px`;
+    function setRows(rows) {
+      totalRows = rows;
+      document.getElementById('btn4Rows').classList.toggle('active', rows === 4);
+      document.getElementById('btn5Rows').classList.toggle('active', rows === 5);
+      renderGrid();
     }
 
-    window.addEventListener('resize', updateScale);
-    updateScale();
+    function selectWeather(btn) {
+      const active = btn.classList.contains('selected');
+      document.querySelectorAll('.w-item').forEach(el => el.classList.remove('selected'));
+      if (!active) btn.classList.add('selected');
+    }
 
-    function formatToManuscript(rawText, totalCells) {
-      const cells = [];
-      if (!rawText) return cells;
+    function handlePicUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = document.getElementById('uploadedPic');
+        img.src = e.target.result;
+        img.style.display = 'block';
+        document.getElementById('uploadBtnLabel').style.display = 'none';
+        document.getElementById('removePicBtn').style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    }
 
-      const paragraphs = rawText.split('\n');
-      paragraphs.forEach((para, pIdx) => {
-        if (pIdx > 0) {
-          while (cells.length % colsPerRow !== 0 && cells.length < totalCells) {
-            cells.push('');
-          }
-        }
-        if (cells.length < totalCells) {
-          cells.push('');
-        }
-        const chars = Array.from(para);
-        for (let i = 0; i < chars.length; i++) {
-          if (cells.length >= totalCells) break;
-          const ch = chars[i];
-          if (ch === ' ' && cells.length % colsPerRow === 0) {
-            continue;
-          }
-          cells.push(ch);
-        }
-      });
-      return cells;
+    function removePic() {
+      document.getElementById('picFileInput').value = '';
+      const img = document.getElementById('uploadedPic');
+      img.src = '';
+      img.style.display = 'none';
+      document.getElementById('uploadBtnLabel').style.display = 'inline-flex';
+      document.getElementById('removePicBtn').style.display = 'none';
+    }
+
+    function clearSheet() {
+      document.getElementById('diaryTyper').value = '';
+      removePic();
+      renderGrid();
+    }
+
+    function setFocus(state) {
+      isTyping = state;
+      const badge = document.getElementById('tipBadge');
+      if (badge) {
+        badge.style.opacity = state ? '0' : '1';
+      }
+      renderGrid();
     }
 
     function renderGrid() {
-      const totalCells = rowCount * colsPerRow;
-      const text = hiddenInput.value;
-      const cells = formatToManuscript(text, totalCells);
-      const isFocused = document.activeElement === hiddenInput;
+      const text = document.getElementById('diaryTyper').value;
+      const container = document.getElementById('gridContainer');
+      container.innerHTML = '';
 
-      mobileHint.style.display = text.length > 0 ? 'none' : 'block';
-      gridRowsEl.innerHTML = '';
+      const tokens = [];
+      const punctRegex = /[.,!?]/;
 
-      let activeCursorIdx = cells.length;
-      if (activeCursorIdx >= totalCells) activeCursorIdx = totalCells - 1;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (ch === '\n') continue;
 
-      for (let r = 0; r < rowCount; r++) {
-        const rowDiv = document.createElement('div');
-        rowDiv.className = 'grid-row';
-        rowDiv.style.height = rowCount === 5 ? '68px' : '82px';
+        if (punctRegex.test(ch)) {
+          if (tokens.length > 0 && !tokens[tokens.length - 1].isPunct) {
+            tokens[tokens.length - 1].punct = ch;
+          } else {
+            tokens.push({ char: ch, isPunct: true });
+          }
+        } else {
+          tokens.push({ char: ch, isPunct: false });
+        }
+      }
 
-        for (let c = 0; c < colsPerRow; c++) {
-          const idx = r * colsPerRow + c;
-          const cellDiv = document.createElement('div');
-          cellDiv.className = 'grid-cell trace-text';
-          if (rowCount === 5) cellDiv.style.fontSize = '38px';
+      for (let r = 0; r < totalRows; r++) {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'm-row';
 
-          const char = cells[idx] || '';
-          cellDiv.textContent = char;
+        for (let c = 0; c < COLS; c++) {
+          const idx = r * COLS + c;
+          const cellEl = document.createElement('div');
+          cellEl.className = 'm-cell';
 
-          if (char === '.' || char === ',') {
-            cellDiv.classList.add('punct-bottom-left');
-            if (rowCount === 5) {
-              cellDiv.style.paddingLeft = '10px';
-              cellDiv.style.paddingBottom = '8px';
+          if (isTyping && idx === tokens.length) {
+            cellEl.classList.add('active-cursor');
+          }
+
+          if (idx < tokens.length) {
+            const item = tokens[idx];
+            if (item.isPunct) {
+              const sp = document.createElement('span');
+              sp.className = 'm-punct';
+              sp.textContent = item.char;
+              cellEl.appendChild(sp);
+            } else {
+              cellEl.textContent = item.char;
+              if (item.punct) {
+                const sp = document.createElement('span');
+                sp.className = 'm-punct';
+                sp.textContent = item.punct;
+                cellEl.appendChild(sp);
+              }
             }
           }
-
-          if (isFocused && idx === activeCursorIdx) {
-            cellDiv.classList.add('cursor-blink');
-          }
-          rowDiv.appendChild(cellDiv);
+          rowEl.appendChild(cellEl);
         }
-        gridRowsEl.appendChild(rowDiv);
+        container.appendChild(rowEl);
       }
     }
 
-    function focusDiaryInput() {
-      hiddenInput.focus();
-      renderGrid();
-      setTimeout(() => {
-        const gridEl = document.getElementById('grid-container');
-        gridEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }, 300);
-    }
-
-    function setRows(n) {
-      rowCount = n;
-      document.getElementById('btn-4rows').className = n === 4
-        ? 'px-2.5 py-1 rounded-md font-semibold bg-white text-indigo-600 shadow-sm transition'
-        : 'px-2.5 py-1 rounded-md font-semibold text-slate-600 transition';
-      document.getElementById('btn-5rows').className = n === 5
-        ? 'px-2.5 py-1 rounded-md font-semibold bg-white text-indigo-600 shadow-sm transition'
-        : 'px-2.5 py-1 rounded-md font-semibold text-slate-600 transition';
-      renderGrid();
-    }
-
-    function clearDiary() {
-      hiddenInput.value = '';
-      renderGrid();
-    }
-
-    hiddenInput.addEventListener('input', () => {
-      renderGrid();
-      const gridEl = document.getElementById('grid-container');
-      gridEl.scrollIntoView({ behavior: 'nearest', block: 'center' });
-    });
-    hiddenInput.addEventListener('focus', renderGrid);
-    hiddenInput.addEventListener('blur', renderGrid);
-
-    renderGrid();
+    window.addEventListener('DOMContentLoaded', renderGrid);
   </script>
 </body>
 </html>
