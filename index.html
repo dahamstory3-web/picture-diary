@@ -6,39 +6,43 @@
   <title>그림일기</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <!-- 어제 학습지(11051.jpg)와 동일한 부드러운 정자체 아동 학습지 폰트: 고운돋움 + 나눔스퀘어라운드 -->
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_two@1.0/NanumSquareRound.woff" rel="preload" as="font" type="font/woff" crossorigin>
   <style>
+    @font-face {
+      font-family: 'NanumSquareRound';
+      src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_two@1.0/NanumSquareRound.woff') format('woff');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
     :root {
       --primary: #5b46e8;
       --primary-hover: #4834d4;
       --bg: #eef0f4;
       --text: #18181b;
-      --tracing-gray: #b8bcc2;
-      --font-main: 'Noto Sans KR', "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      --tracing-gray: #b4b8c0;
+      --font-worksheet: 'Gowun Dodum', 'NanumSquareRound', sans-serif;
+      --font-ui: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-      font-family: var(--font-main);
     }
 
     body {
       margin: 0;
       padding: 0;
-      font-family: var(--font-main);
+      font-family: var(--font-ui);
       background-color: var(--bg);
       color: var(--text);
       display: flex;
       flex-direction: column;
       align-items: center;
       min-height: 100vh;
-    }
-
-    input,
-    textarea,
-    button {
-      font-family: var(--font-main);
     }
 
     /* 상단 헤더 바 */
@@ -168,7 +172,7 @@
 
     .outlined-title {
       margin: 0;
-      font-family: var(--font-main);
+      font-family: 'NanumSquareRound', var(--font-ui);
       font-size: 6.2cqw;
       font-weight: 900;
       letter-spacing: 0.14em;
@@ -183,8 +187,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-family: var(--font-main);
-      font-size: 2.4cqw;
+      font-family: var(--font-worksheet);
+      font-size: 2.45cqw;
       font-weight: 700;
       color: #18181b;
       margin-bottom: 1.8cqw;
@@ -201,18 +205,17 @@
       border: none;
       border-bottom: 1.6px dotted #52525b;
       background: transparent;
-      font-family: var(--font-main);
-      font-size: 2.35cqw;
+      font-family: var(--font-worksheet);
+      font-size: 2.45cqw;
       font-weight: 400;
       text-align: center;
       padding: 0 0.6cqw 0.25cqw;
       outline: none;
-      letter-spacing: -0.01em;
-      -webkit-font-smoothing: antialiased;
+      letter-spacing: 0.01em;
     }
 
     #dateInput {
-      width: 24.5cqw;
+      width: 25cqw;
       color: var(--tracing-gray);
     }
 
@@ -348,7 +351,7 @@
       z-index: 4;
     }
 
-    /* 하단 원고지 영역 (11051.jpg 이미지 속 반듯한 정자 고딕 트레이싱 폰트 그대로) */
+    /* 하단 원고지 영역 (고운돋움/나눔스퀘어라운드 트레이싱 글씨) */
     .manuscript-wrap {
       position: relative;
       width: 100%;
@@ -367,7 +370,7 @@
       border: none;
       resize: none;
       cursor: text;
-      font-family: var(--font-main);
+      font-family: var(--font-worksheet);
       font-size: 16px;
     }
 
@@ -386,12 +389,10 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: var(--font-main);
-      font-size: 4.35cqw;
+      font-family: var(--font-worksheet);
+      font-size: 4.5cqw;
       font-weight: 400;
-      letter-spacing: 0;
       color: var(--tracing-gray);
-      -webkit-font-smoothing: antialiased;
       position: relative;
       user-select: none;
     }
@@ -412,19 +413,17 @@
       50%, 100% { opacity: 0; }
     }
 
-    /* 마침표/쉼표 전용 칸 좌측 하단 배치 */
     .m-punct-solo {
       position: absolute;
       left: 18%;
       bottom: 16%;
-      font-family: var(--font-main);
-      font-size: 4.3cqw;
+      font-family: var(--font-worksheet);
+      font-size: 4.4cqw;
       font-weight: 400;
       color: var(--tracing-gray);
       line-height: 1;
     }
 
-    /* 하단 안내 캡슐 배지 (인쇄 시 숨김) */
     .bottom-tip-badge {
       position: absolute;
       bottom: 1.6cqw;
@@ -432,7 +431,7 @@
       transform: translateX(-50%);
       background: #f4f4f5;
       color: #71717a;
-      font-family: var(--font-main);
+      font-family: var(--font-ui);
       font-size: 1.6cqw;
       font-weight: 600;
       padding: 0.6cqw 2cqw;
@@ -441,7 +440,6 @@
       pointer-events: none;
     }
 
-    /* 인쇄 전용 스타일 */
     @media print {
       body {
         background: #ffffff;
@@ -472,7 +470,6 @@
   </style>
 </head>
 <body>
-  <!-- 상단 컨트롤 바 -->
   <header class="top-bar">
     <h1 class="app-title">그림일기</h1>
     <div class="top-controls">
@@ -485,18 +482,15 @@
     </div>
   </header>
 
-  <!-- A4 그림일기 학습지 본체 -->
   <main class="page-wrap">
     <div class="a4-sheet">
       <div>
-        <!-- 타이틀 -->
         <div class="sheet-title-row">
           <span class="star-diamond">✦</span>
           <h2 class="outlined-title">그림 일기</h2>
           <span class="star-diamond">✦</span>
         </div>
 
-        <!-- 날짜 / 날씨 / 이름 -->
         <div class="meta-line">
           <div class="meta-group">
             <span>날짜:</span>
@@ -522,7 +516,6 @@
         </div>
       </div>
 
-      <!-- 그림 란 -->
       <div class="drawing-box">
         <span class="corner-stars cs-tl">☆☆</span>
         <span class="corner-stars cs-tr">☆☆</span>
@@ -539,7 +532,6 @@
         <button type="button" class="btn-remove-pic" id="removePicBtn" onclick="removePic()">그림 지우기</button>
       </div>
 
-      <!-- 원고지 영역 -->
       <div class="manuscript-wrap" id="manuscriptWrap">
         <textarea
           id="diaryTyper"
@@ -553,7 +545,6 @@
         <div id="gridContainer" style="display: flex; flex-direction: column; gap: 1.1cqw;"></div>
       </div>
 
-      <!-- 하단 안내 캡슐 (인쇄 시 숨김) -->
       <div class="bottom-tip-badge" id="tipBadge">✎ 여기를 터치해서 아이가 말한 내용을 입력하세요</div>
     </div>
   </main>
@@ -619,7 +610,6 @@
       const container = document.getElementById('gridContainer');
       container.innerHTML = '';
 
-      // 원고지 작성법: 첫 글자 1칸 띄어쓰기
       const tokens = [{ char: '', isPunct: false }];
       const punctRegex = /[.,!?]/;
       const trimmedStart = rawText.replace(/^\s+/, '');
