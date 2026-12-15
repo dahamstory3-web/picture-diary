@@ -537,20 +537,21 @@
       pointer-events: none;
     }
 
-    /* 안드로이드/iOS/PC 인쇄 및 PDF 저장 시 1페이지(1/1) 강제 고정 */
+    /* 안드로이드 크롬/PC 인쇄 시 1페이지(1/1)에 한 번만 정확히 들어가는 안전한 크기 */
     @page {
       size: A4 portrait;
-      margin: 0;
+      margin: 10mm;
     }
 
     @media print {
       html, body {
+        display: block !important;
+        width: auto !important;
+        height: auto !important;
+        min-height: 0 !important;
         margin: 0 !important;
         padding: 0 !important;
         background: #ffffff !important;
-        width: 100% !important;
-        height: 100% !important;
-        overflow: hidden !important;
       }
       .top-bar,
       .pic-action-group,
@@ -560,25 +561,23 @@
         display: none !important;
       }
       .page-wrap {
-        position: fixed !important;
-        inset: 0 !important;
-        width: 100vw !important;
-        height: 100vh !important;
+        position: static !important;
+        display: block !important;
+        width: 190mm !important;
         max-width: none !important;
-        margin: 0 !important;
+        margin: 0 auto !important;
         padding: 0 !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        overflow: hidden !important;
       }
       .a4-sheet {
-        width: 100% !important;
-        height: 100% !important;
+        position: relative !important;
+        width: 190mm !important;
+        height: 266mm !important;
         aspect-ratio: auto !important;
         box-shadow: none !important;
         border-radius: 0 !important;
-        padding: 4.5% 6% 4.8% !important;
+        padding: 4mm 3mm 4mm !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
