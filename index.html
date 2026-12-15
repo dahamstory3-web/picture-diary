@@ -537,20 +537,19 @@
       pointer-events: none;
     }
 
-    /* 인쇄 및 PDF 저장 시 2페이지 넘침 방지 (290mm 안전 높이 고정) */
+    /* 안드로이드/iOS/PC 인쇄 및 PDF 저장 시 1페이지(1/1) 강제 고정 */
     @page {
       size: A4 portrait;
-      margin: 0 !important;
+      margin: 0;
     }
 
     @media print {
       html, body {
-        width: 210mm !important;
-        height: 290mm !important;
-        max-height: 290mm !important;
         margin: 0 !important;
         padding: 0 !important;
         background: #ffffff !important;
+        width: 100% !important;
+        height: 100% !important;
         overflow: hidden !important;
       }
       .top-bar,
@@ -561,26 +560,25 @@
         display: none !important;
       }
       .page-wrap {
-        width: 210mm !important;
-        height: 290mm !important;
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
         max-width: none !important;
         margin: 0 !important;
         padding: 0 !important;
-        display: block !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
         overflow: hidden !important;
       }
       .a4-sheet {
-        width: 210mm !important;
-        height: 290mm !important;
-        max-height: 290mm !important;
+        width: 100% !important;
+        height: 100% !important;
         aspect-ratio: auto !important;
         box-shadow: none !important;
         border-radius: 0 !important;
-        padding: 10mm 13mm 11mm !important;
-        page-break-after: avoid !important;
-        page-break-before: avoid !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
+        padding: 4.5% 6% 4.8% !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
