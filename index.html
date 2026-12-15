@@ -1,432 +1,332 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>그림일기 학습지</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
   <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      padding: 12px;
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-      background-color: #f4f4f5;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-height: 100vh;
+      background-color: #eef0f4;
+      font-family: 'Gowun Dodum', sans-serif;
+      overflow-x: hidden;
     }
-
-    /* A4 학습지 도화지 본체 */
-    .worksheet-canvas {
-      position: relative;
-      width: 100%;
-      max-width: 760px;
-      aspect-ratio: 1 / 1.4142;
-      background-color: #fff;
-      background-image: url('template.png');
-      background-size: 100% 100%;
-      background-repeat: no-repeat;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
-      border-radius: 6px;
-      overflow: hidden;
-      container-type: inline-size;
+    .title-font {
+      font-family: 'Jua', sans-serif;
     }
-
-    /* 1. 날짜 & 이름 직접 입력 (학습지 위 해당 위치) */
-    .meta-input {
+    .trace-text {
+      color: #bdbdbd;
+      font-family: 'Gowun Dodum', sans-serif;
+      letter-spacing: -0.02em;
+    }
+    #paper {
+      width: 794px;
+      height: 1122px;
+      background: #ffffff;
+      padding: 44px 50px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
       position: absolute;
-      top: 18.2%;
-      height: 3.2%;
-      border: none;
-      background: transparent;
-      text-align: center;
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 2.3cqw;
-      color: #18181b;
-      padding: 0;
-      outline: none;
-    }
-
-    .meta-input:focus {
-      background: rgba(243, 232, 255, 0.45);
-      border-radius: 4px;
-    }
-
-    /* 날짜: 20 [ ] 년 [ ] 월 [ ] 일 */
-    #inpYear  { left: 19.8%; width: 4.5%; }
-    #inpMonth { left: 27.6%; width: 4.2%; }
-    #inpDay   { left: 34.8%; width: 4.2%; }
-
-    /* 이름: __________ */
-    #inpName  { left: 74.5%; width: 15.5%; }
-
-    /* 2. 날씨 아이콘 터치 동그라미 체크 */
-    .weather-btn {
-      position: absolute;
-      top: 17.7%;
-      width: 4.3%;
-      height: 3.6%;
-      border-radius: 50%;
-      border: 2.5px solid transparent;
-      background: transparent;
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .weather-btn.selected {
-      border-color: #ef4444;
-    }
-
-    #wSun    { left: 47.2%; }
-    #wCloud  { left: 51.7%; }
-    #wRain   { left: 56.3%; }
-    #wSnow   { left: 60.8%; }
-
-    /* 3. 그림 칸 직접 업로드 영역 */
-    .drawing-zone {
-      position: absolute;
-      top: 23.6%;
-      left: 10.6%;
-      width: 78.8%;
-      height: 37.3%;
-      border-radius: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .drawing-zone img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: none;
-    }
-
-    .upload-trigger {
-      position: relative;
-      border: 2px dashed #cbd5e1;
-      background: rgba(255, 255, 255, 0.85);
-      border-radius: 14px;
-      padding: 2.5cqw 4cqw;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .upload-trigger:hover {
-      border-color: #6b21a8;
-      background: #faf5ff;
-    }
-
-    .upload-trigger input[type="file"] {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      cursor: pointer;
-    }
-
-    .upload-trigger .t1 {
-      font-size: 2.3cqw;
-      font-weight: 800;
-      color: #334155;
-    }
-
-    .upload-trigger .t2 {
-      font-size: 1.7cqw;
-      color: #64748b;
-      margin-top: 0.4cqw;
-    }
-
-    .btn-clear-img {
-      display: none;
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      background: rgba(24, 24, 27, 0.7);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 5px 10px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      z-index: 10;
-    }
-
-    /* 4. 원고지 칸 직접 타이핑 영역 (14칸 x 4줄) */
-    .manuscript-zone {
-      position: absolute;
-      top: 63.3%;
-      left: 9.7%;
-      width: 80.7%;
-      height: 29.1%;
+      top: 0;
+      left: 0;
+      transform-origin: top left;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      cursor: text;
+      overflow: hidden;
     }
-
-    .hidden-typer {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0;
-      z-index: 5;
-      cursor: text;
-      resize: none;
-      border: none;
-      font-size: 16px;
-    }
-
-    .grid-row-overlay {
-      display: grid;
-      grid-template-columns: repeat(14, 1fr);
-      width: 100%;
-      height: 21.8%;
-    }
-
-    .grid-cell-overlay {
+    .grid-cell {
+      border-right: 1.8px solid #222;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 3.1cqw;
-      font-weight: 700;
-      color: #18181b;
+      font-size: 46px;
+      line-height: 1;
       position: relative;
       user-select: none;
     }
-
-    .grid-cell-overlay.cursor-here::after {
-      content: "";
+    .grid-cell:last-child {
+      border-right: none;
+    }
+    .grid-cell.punct-bottom-left {
+      justify-content: flex-start;
+      align-items: flex-end;
+      padding-left: 12px;
+      padding-bottom: 10px;
+    }
+    .grid-row {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      border: 1.8px solid #222;
+      margin-bottom: 10px;
+      height: 82px;
+      background: #fff;
+    }
+    .grid-row:last-child {
+      margin-bottom: 0;
+    }
+    .cursor-blink::after {
+      content: '';
       position: absolute;
       right: 12%;
       top: 22%;
-      bottom: 22%;
+      height: 56%;
       width: 2px;
-      background-color: #6b21a8;
+      background-color: #4f46e5;
       animation: blink 1s infinite;
     }
-
     @keyframes blink {
       0%, 49% { opacity: 1; }
       50%, 100% { opacity: 0; }
     }
-
-    .punct-mark {
-      position: absolute;
-      left: 16%;
-      bottom: 10%;
-      font-size: 3cqw;
-      font-weight: 700;
-    }
-
-    /* 하단 인쇄 버튼 (인쇄 시 숨김) */
-    .bottom-print-wrap {
-      width: 100%;
-      max-width: 760px;
-      margin-top: 14px;
-      margin-bottom: 24px;
-    }
-
-    .btn-print {
-      width: 100%;
-      background: #6b21a8;
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      padding: 14px;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-print:active {
-      background: #581c87;
-    }
-
-    /* 인쇄 전용 설정 */
     @media print {
-      body {
-        background: #fff;
-        padding: 0;
+      @page {
+        size: A4 portrait;
         margin: 0;
       }
-      .bottom-print-wrap,
-      .upload-trigger,
-      .btn-clear-img {
+      html, body {
+        width: 210mm !important;
+        height: 282mm !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        overflow: hidden !important;
+      }
+      #toolbar, #mobile-hint, #hidden-input {
         display: none !important;
       }
-      .meta-input {
-        background: transparent !important;
+      #viewport-area {
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 210mm !important;
+        height: 282mm !important;
+        overflow: hidden !important;
+        display: block !important;
       }
-      .grid-cell-overlay.cursor-here::after {
+      #paper-wrapper {
+        width: 210mm !important;
+        height: 282mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      #paper {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 210mm !important;
+        height: 282mm !important;
+        padding: 10mm 13mm !important;
+        transform: none !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+      }
+      .cursor-blink::after {
         display: none !important;
-      }
-      .worksheet-canvas {
-        max-width: none;
-        width: 210mm;
-        height: 297mm;
-        box-shadow: none;
-        border-radius: 0;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
       }
     }
   </style>
 </head>
-<body>
-  <!-- 그림일기 학습지 본체 (상단 입력 박스 없이 학습지 자체만 표시) -->
-  <div class="worksheet-canvas" id="worksheetCanvas">
-    <!-- 날짜 / 이름 직접 입력 -->
-    <input type="text" class="meta-input" id="inpYear" value="26" maxlength="2" aria-label="연도" />
-    <input type="text" class="meta-input" id="inpMonth" value="12" maxlength="2" aria-label="월" />
-    <input type="text" class="meta-input" id="inpDay" value="15" maxlength="2" aria-label="일" />
-    <input type="text" class="meta-input" id="inpName" value="" placeholder="이름" maxlength="10" aria-label="이름" />
+<body class="flex flex-col min-h-screen">
 
-    <!-- 날씨 아이콘 터치 동그라미 선택 -->
-    <button type="button" class="weather-btn" id="wSun" onclick="toggleWeather(this)" aria-label="맑음"></button>
-    <button type="button" class="weather-btn" id="wCloud" onclick="toggleWeather(this)" aria-label="흐림"></button>
-    <button type="button" class="weather-btn" id="wRain" onclick="toggleWeather(this)" aria-label="비"></button>
-    <button type="button" class="weather-btn" id="wSnow" onclick="toggleWeather(this)" aria-label="눈"></button>
-
-    <!-- 그림 칸 직접 업로드 (미삽입 시 인쇄 제외) -->
-    <div class="drawing-zone">
-      <div class="upload-trigger" id="uploadTrigger">
-        <input type="file" id="diaryImageInput" accept="image/*" onchange="handleDiaryImage(event)" />
-        <div class="t1">📸 그림 넣기</div>
-        <div class="t2">터치하여 그림 불러오기 (비워두면 빈 칸 출력)</div>
+  <!-- 상단 툴바 -->
+  <header id="toolbar" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3 py-2.5 flex items-center justify-between gap-2">
+    <h1 class="title-font text-lg sm:text-xl text-slate-800 whitespace-nowrap shrink-0">그림일기</h1>
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div class="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs sm:text-sm">
+        <button id="btn-4rows" onclick="setRows(4)" class="px-2.5 py-1 rounded-md font-semibold bg-white text-indigo-600 shadow-sm transition">4줄</button>
+        <button id="btn-5rows" onclick="setRows(5)" class="px-2.5 py-1 rounded-md font-semibold text-slate-600 transition">5줄</button>
       </div>
-      <img id="diaryImg" src="" alt="그림일기 삽화" />
-      <button type="button" class="btn-clear-img" id="clearImgBtn" onclick="removeDiaryImage()">그림 지우기</button>
+      <button onclick="clearDiary()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium whitespace-nowrap">지우기</button>
+      <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm whitespace-nowrap">인쇄하기</button>
     </div>
+  </header>
 
-    <!-- 원고지 칸 직접 타이핑 영역 (14칸 x 4줄 = 56칸) -->
-    <div class="manuscript-zone" id="manuscriptZone">
-      <textarea
-        id="hiddenTyper"
-        class="hidden-typer"
-        maxlength="80"
-        oninput="renderManuscript()"
-        onfocus="setFocused(true)"
-        onblur="setFocused(false)"
-        aria-label="원고지 내용 직접 입력"
-      ></textarea>
-      <div id="gridRowsWrap" style="width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-between;"></div>
+  <!-- 본문 영역 -->
+  <main id="viewport-area" class="flex-1 flex flex-col items-center justify-start pt-3 pb-10 px-2 overflow-y-auto">
+    <div id="paper-wrapper" class="relative mx-auto">
+      <div id="paper">
+        <!-- 제목 -->
+        <div class="text-center pt-1 pb-2">
+          <div class="inline-flex items-center gap-3">
+            <span class="text-2xl text-slate-700">✦</span>
+            <h2 class="title-font text-[54px] tracking-widest text-white" style="-webkit-text-stroke: 2.2px #222; text-shadow: 2px 2px 0 #222;">그림 일기</h2>
+            <span class="text-2xl text-slate-700">✦</span>
+          </div>
+        </div>
+
+        <!-- 날짜 / 날씨 / 이름 -->
+        <div class="flex items-center justify-between text-[21px] font-bold text-slate-800 px-1 pb-3 whitespace-nowrap">
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="whitespace-nowrap">날짜:</span>
+            <input id="date-input" type="text" class="trace-text text-[20px] w-[195px] border-b-2 border-dotted border-slate-600 bg-transparent focus:outline-none focus:border-indigo-500 text-center" />
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="whitespace-nowrap">날씨:</span>
+            <span class="text-[22px] tracking-normal text-slate-700 whitespace-nowrap">☀ ☁ 🌧 ☂ ⛄ ❄</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="whitespace-nowrap">이름:</span>
+            <input id="name-input" type="text" placeholder="" class="trace-text text-[20px] w-[105px] border-b-2 border-dotted border-slate-600 bg-transparent focus:outline-none focus:border-indigo-500 text-center" />
+          </div>
+        </div>
+
+        <!-- 그림 그리는 상자 -->
+        <div class="w-full flex-1 min-h-[380px] border-[2.5px] border-slate-900 rounded-2xl relative mb-5 p-3">
+          <span class="absolute top-2.5 left-3 text-slate-700 text-lg">☆☆</span>
+          <span class="absolute top-2.5 right-3 text-slate-700 text-lg">☆☆</span>
+          <span class="absolute bottom-2.5 left-3 text-slate-700 text-lg">☆☆</span>
+          <span class="absolute bottom-2.5 right-3 text-slate-700 text-lg">☆☆</span>
+        </div>
+
+        <!-- 원고지 영역 -->
+        <div id="grid-container" onclick="focusDiaryInput()" class="relative cursor-text">
+          <div id="grid-rows"></div>
+          <div id="mobile-hint" class="mt-2 text-center text-xs text-slate-500 bg-indigo-50/90 border border-indigo-100 rounded-full py-1 px-3 w-fit mx-auto">
+            ✎ 여기를 터치해서 아이가 말한 내용을 입력하세요
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
+  </main>
 
-  <!-- 하단 A4 인쇄 버튼 -->
-  <div class="bottom-print-wrap">
-    <button type="button" class="btn-print" onclick="window.print()">🖨️ A4 용지로 인쇄하기</button>
-  </div>
+  <!-- 숨겨진 실제 입력창 -->
+  <textarea id="hidden-input" rows="2" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+    style="position: fixed; left: 0; bottom: 0; width: 100%; height: 1px; opacity: 0; pointer-events: none; z-index: -1; font-size: 16px;"></textarea>
 
   <script>
-    const COLS = 14;
-    const ROWS = 4;
-    let isFocused = false;
+    let rowCount = 4;
+    const colsPerRow = 8;
+    const paper = document.getElementById('paper');
+    const wrapper = document.getElementById('paper-wrapper');
+    const gridRowsEl = document.getElementById('grid-rows');
+    const hiddenInput = document.getElementById('hidden-input');
+    const dateInput = document.getElementById('date-input');
+    const mobileHint = document.getElementById('mobile-hint');
 
-    function toggleWeather(btn) {
-      const wasSelected = btn.classList.contains('selected');
-      document.querySelectorAll('.weather-btn').forEach(b => b.classList.remove('selected'));
-      if (!wasSelected) btn.classList.add('selected');
+    const today = new Date();
+    dateInput.value = `${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일`;
+
+    function updateScale() {
+      const availableWidth = window.innerWidth - 16;
+      const scale = Math.min(1, availableWidth / 794);
+      paper.style.transform = `scale(${scale})`;
+      wrapper.style.width = `${794 * scale}px`;
+      wrapper.style.height = `${1122 * scale}px`;
     }
 
-    function handleDiaryImage(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = document.getElementById('diaryImg');
-        img.src = e.target.result;
-        img.style.display = 'block';
-        document.getElementById('uploadTrigger').style.display = 'none';
-        document.getElementById('clearImgBtn').style.display = 'block';
-      };
-      reader.readAsDataURL(file);
-    }
+    window.addEventListener('resize', updateScale);
+    updateScale();
 
-    function removeDiaryImage() {
-      document.getElementById('diaryImageInput').value = '';
-      const img = document.getElementById('diaryImg');
-      img.src = '';
-      img.style.display = 'none';
-      document.getElementById('uploadTrigger').style.display = 'block';
-      document.getElementById('clearImgBtn').style.display = 'none';
-    }
+    function formatToManuscript(rawText, totalCells) {
+      const cells = [];
+      if (!rawText) return cells;
 
-    function setFocused(state) {
-      isFocused = state;
-      renderManuscript();
-    }
-
-    function renderManuscript() {
-      const text = document.getElementById('hiddenTyper').value;
-      const wrap = document.getElementById('gridRowsWrap');
-      wrap.innerHTML = '';
-
-      const tokens = [];
-      const punctRegex = /[.,!?]/;
-
-      for (let i = 0; i < text.length; i++) {
-        const char = text[i];
-        if (char === '\n') continue;
-
-        if (punctRegex.test(char)) {
-          if (tokens.length > 0 && !tokens[tokens.length - 1].isPunct) {
-            tokens[tokens.length - 1].punct = char;
-          } else {
-            tokens.push({ char: char, isPunct: true });
+      const paragraphs = rawText.split('\n');
+      paragraphs.forEach((para, pIdx) => {
+        if (pIdx > 0) {
+          while (cells.length % colsPerRow !== 0 && cells.length < totalCells) {
+            cells.push('');
           }
-        } else {
-          tokens.push({ char: char, isPunct: false });
         }
-      }
-
-      for (let r = 0; r < ROWS; r++) {
-        const rowDiv = document.createElement('div');
-        rowDiv.className = 'grid-row-overlay';
-
-        for (let c = 0; c < COLS; c++) {
-          const idx = r * COLS + c;
-          const cell = document.createElement('div');
-          cell.className = 'grid-cell-overlay';
-
-          if (isFocused && idx === tokens.length) {
-            cell.classList.add('cursor-here');
+        if (cells.length < totalCells) {
+          cells.push('');
+        }
+        const chars = Array.from(para);
+        for (let i = 0; i < chars.length; i++) {
+          if (cells.length >= totalCells) break;
+          const ch = chars[i];
+          if (ch === ' ' && cells.length % colsPerRow === 0) {
+            continue;
           }
+          cells.push(ch);
+        }
+      });
+      return cells;
+    }
 
-          if (idx < tokens.length) {
-            const t = tokens[idx];
-            if (t.isPunct) {
-              const span = document.createElement('span');
-              span.className = 'punct-mark';
-              span.textContent = t.char;
-              cell.appendChild(span);
-            } else {
-              cell.textContent = t.char;
-              if (t.punct) {
-                const span = document.createElement('span');
-                span.className = 'punct-mark';
-                span.textContent = t.punct;
-                cell.appendChild(span);
-              }
+    function renderGrid() {
+      const totalCells = rowCount * colsPerRow;
+      const text = hiddenInput.value;
+      const cells = formatToManuscript(text, totalCells);
+      const isFocused = document.activeElement === hiddenInput;
+
+      mobileHint.style.display = text.length > 0 ? 'none' : 'block';
+      gridRowsEl.innerHTML = '';
+
+      let activeCursorIdx = cells.length;
+      if (activeCursorIdx >= totalCells) activeCursorIdx = totalCells - 1;
+
+      for (let r = 0; r < rowCount; r++) {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'grid-row';
+        rowDiv.style.height = rowCount === 5 ? '68px' : '82px';
+
+        for (let c = 0; c < colsPerRow; c++) {
+          const idx = r * colsPerRow + c;
+          const cellDiv = document.createElement('div');
+          cellDiv.className = 'grid-cell trace-text';
+          if (rowCount === 5) cellDiv.style.fontSize = '38px';
+
+          const char = cells[idx] || '';
+          cellDiv.textContent = char;
+
+          if (char === '.' || char === ',') {
+            cellDiv.classList.add('punct-bottom-left');
+            if (rowCount === 5) {
+              cellDiv.style.paddingLeft = '10px';
+              cellDiv.style.paddingBottom = '8px';
             }
           }
-          rowDiv.appendChild(cell);
+
+          if (isFocused && idx === activeCursorIdx) {
+            cellDiv.classList.add('cursor-blink');
+          }
+          rowDiv.appendChild(cellDiv);
         }
-        wrap.appendChild(rowDiv);
+        gridRowsEl.appendChild(rowDiv);
       }
     }
 
-    window.addEventListener('DOMContentLoaded', renderManuscript);
+    function focusDiaryInput() {
+      hiddenInput.focus();
+      renderGrid();
+      setTimeout(() => {
+        const gridEl = document.getElementById('grid-container');
+        gridEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 300);
+    }
+
+    function setRows(n) {
+      rowCount = n;
+      document.getElementById('btn-4rows').className = n === 4
+        ? 'px-2.5 py-1 rounded-md font-semibold bg-white text-indigo-600 shadow-sm transition'
+        : 'px-2.5 py-1 rounded-md font-semibold text-slate-600 transition';
+      document.getElementById('btn-5rows').className = n === 5
+        ? 'px-2.5 py-1 rounded-md font-semibold bg-white text-indigo-600 shadow-sm transition'
+        : 'px-2.5 py-1 rounded-md font-semibold text-slate-600 transition';
+      renderGrid();
+    }
+
+    function clearDiary() {
+      hiddenInput.value = '';
+      renderGrid();
+    }
+
+    hiddenInput.addEventListener('input', () => {
+      renderGrid();
+      const gridEl = document.getElementById('grid-container');
+      gridEl.scrollIntoView({ behavior: 'nearest', block: 'center' });
+    });
+    hiddenInput.addEventListener('focus', renderGrid);
+    hiddenInput.addEventListener('blur', renderGrid);
+
+    renderGrid();
   </script>
 </body>
 </html>
