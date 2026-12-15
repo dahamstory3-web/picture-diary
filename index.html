@@ -14,23 +14,31 @@
       --bg: #eef0f4;
       --text: #18181b;
       --tracing-gray: #b6bac2; /* 트레이싱용 연회색 */
+      --font-main: 'Noto Sans KR', sans-serif;
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      font-family: var(--font-main);
     }
 
     body {
       margin: 0;
       padding: 0;
-      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-family: var(--font-main);
       background-color: var(--bg);
       color: var(--text);
       display: flex;
       flex-direction: column;
       align-items: center;
       min-height: 100vh;
+    }
+
+    input,
+    textarea,
+    button {
+      font-family: var(--font-main);
     }
 
     /* 상단 헤더 바 */
@@ -160,6 +168,7 @@
 
     .outlined-title {
       margin: 0;
+      font-family: var(--font-main);
       font-size: 6.2cqw;
       font-weight: 900;
       letter-spacing: 0.14em;
@@ -174,6 +183,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      font-family: var(--font-main);
       font-size: 2.4cqw;
       font-weight: 700;
       color: #18181b;
@@ -191,9 +201,9 @@
       border: none;
       border-bottom: 1.6px dotted #52525b;
       background: transparent;
-      font-family: 'Noto Sans KR', sans-serif;
+      font-family: var(--font-main);
       font-size: 2.35cqw;
-      font-weight: 500;
+      font-weight: 400;
       text-align: center;
       padding: 0 0.6cqw 0.25cqw;
       outline: none;
@@ -206,7 +216,7 @@
       color: var(--tracing-gray);
     }
 
-    /* 이름: 일반 진한 글씨 */
+    /* 이름: 일반 진한 글씨 (같은 Noto Sans KR 폰트) */
     #nameInput {
       width: 15.5cqw;
       color: #27272a;
@@ -339,7 +349,7 @@
       z-index: 4;
     }
 
-    /* 하단 원고지 영역 (8칸 x 4줄 또는 5줄, 트레이싱용 연회색 폰트) */
+    /* 하단 원고지 영역 (8칸 x 4줄 또는 5줄, Noto Sans KR 트레이싱용 연회색 폰트) */
     .manuscript-wrap {
       position: relative;
       width: 100%;
@@ -358,6 +368,7 @@
       border: none;
       resize: none;
       cursor: text;
+      font-family: var(--font-main);
       font-size: 16px;
     }
 
@@ -376,7 +387,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: 'Noto Sans KR', sans-serif;
+      font-family: var(--font-main);
       font-size: 4.3cqw;
       font-weight: 400;
       color: var(--tracing-gray); /* 트레이싱용 연회색 */
@@ -400,13 +411,14 @@
       50%, 100% { opacity: 0; }
     }
 
-    /* 마침표/쉼표 전용 칸 좌측 하단 배치 (11040.png 이미지 동일) */
+    /* 마침표/쉼표 전용 칸 좌측 하단 배치 */
     .m-punct-solo {
       position: absolute;
       left: 18%;
       bottom: 16%;
+      font-family: var(--font-main);
       font-size: 4.2cqw;
-      font-weight: 500;
+      font-weight: 400;
       color: var(--tracing-gray);
       line-height: 1;
     }
@@ -419,6 +431,7 @@
       transform: translateX(-50%);
       background: #f4f4f5;
       color: #71717a;
+      font-family: var(--font-main);
       font-size: 1.6cqw;
       font-weight: 600;
       padding: 0.6cqw 2cqw;
@@ -609,7 +622,6 @@
       const tokens = [{ char: '', isPunct: false }];
       const punctRegex = /[.,!?]/;
 
-      // 사용자가 직접 맨 앞에 공백을 입력했을 경우 중복 공백 방지
       const trimmedStart = rawText.replace(/^\s+/, '');
 
       for (let i = 0; i < trimmedStart.length; i++) {
@@ -617,7 +629,6 @@
         if (ch === '\n') continue;
 
         if (punctRegex.test(ch)) {
-          // 11040.png 이미지처럼 마침표/쉼표는 별도 칸 좌측 하단에 배치
           tokens.push({ char: ch, isPunct: true });
         } else {
           tokens.push({ char: ch, isPunct: false });
