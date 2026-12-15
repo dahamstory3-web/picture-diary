@@ -4,14 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>그림일기</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
   <style>
     :root {
       --primary: #5b46e8;
       --primary-hover: #4834d4;
       --bg: #eef0f4;
       --text: #18181b;
-      --text-muted: #71717a;
-      --border: #d4d4d8;
+      --tracing-gray: #b6bac2; /* 트레이싱용 연회색 */
     }
 
     * {
@@ -22,7 +24,7 @@
     body {
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
       background-color: var(--bg);
       color: var(--text);
       display: flex;
@@ -31,7 +33,7 @@
       min-height: 100vh;
     }
 
-    /* 상단 헤더 바 (11048.jpg 그대로) */
+    /* 상단 헤더 바 */
     .top-bar {
       width: 100%;
       background: #ffffff;
@@ -61,7 +63,6 @@
       gap: 8px;
     }
 
-    /* 4줄 / 5줄 세그먼트 토글 */
     .row-toggle {
       display: inline-flex;
       background: #f4f4f5;
@@ -134,7 +135,7 @@
       aspect-ratio: 1 / 1.4142;
       background: #ffffff;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-      padding: 6.5% 7% 5.5%;
+      padding: 5.5% 6.5% 5%;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -148,7 +149,7 @@
       align-items: center;
       justify-content: center;
       gap: 2.2cqw;
-      margin-bottom: 2.5cqw;
+      margin-bottom: 2.4cqw;
     }
 
     .star-diamond {
@@ -173,62 +174,65 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 2.45cqw;
+      font-size: 2.4cqw;
       font-weight: 700;
       color: #18181b;
-      margin-bottom: 2cqw;
-      gap: 1.5cqw;
+      margin-bottom: 1.8cqw;
+      gap: 1.2cqw;
     }
 
     .meta-group {
       display: flex;
       align-items: center;
-      gap: 0.8cqw;
+      gap: 0.7cqw;
     }
 
     .meta-dotted-input {
       border: none;
-      border-bottom: 1.5px dotted #71717a;
+      border-bottom: 1.6px dotted #52525b;
       background: transparent;
-      font-family: inherit;
+      font-family: 'Noto Sans KR', sans-serif;
       font-size: 2.35cqw;
-      font-weight: 600;
-      color: #3f3f46;
+      font-weight: 500;
       text-align: center;
-      padding: 0 0.6cqw 0.3cqw;
+      padding: 0 0.6cqw 0.25cqw;
       outline: none;
+      letter-spacing: -0.01em;
+    }
+
+    /* 날짜: 트레이싱용 흐린 회색 */
+    #dateInput {
+      width: 24.5cqw;
+      color: var(--tracing-gray);
+    }
+
+    /* 이름: 일반 진한 글씨 */
+    #nameInput {
+      width: 15.5cqw;
+      color: #27272a;
     }
 
     .meta-dotted-input:focus {
-      border-bottom-color: var(--primary);
       background: #f5f3ff;
-    }
-
-    #dateInput {
-      width: 24cqw;
-    }
-
-    #nameInput {
-      width: 16cqw;
     }
 
     /* 날씨 아이콘 6개 선택 */
     .weather-icons {
       display: inline-flex;
       align-items: center;
-      gap: 0.7cqw;
+      gap: 0.6cqw;
     }
 
     .w-item {
-      width: 3.4cqw;
-      height: 3.4cqw;
+      width: 3.3cqw;
+      height: 3.3cqw;
       border-radius: 50%;
       border: 1.8px solid transparent;
       background: transparent;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 2.3cqw;
+      font-size: 2.25cqw;
       padding: 0;
       cursor: pointer;
       line-height: 1;
@@ -239,14 +243,14 @@
       background: rgba(239, 68, 68, 0.06);
     }
 
-    /* 그림 칸 (네 모서리 ☆☆ + 그림 넣기 버튼만 배치) */
+    /* 그림 칸 (네 모서리 ☆☆ + 그림 올리기 버튼만 포함) */
     .drawing-box {
       position: relative;
       width: 100%;
       flex: 1;
       border: 1.8px solid #18181b;
       border-radius: 10px;
-      margin-bottom: 2.4cqw;
+      margin-bottom: 2.2cqw;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -264,10 +268,10 @@
       user-select: none;
     }
 
-    .cs-tl { top: 1.6cqw; left: 2cqw; }
-    .cs-tr { top: 1.6cqw; right: 2cqw; }
-    .cs-bl { bottom: 1.6cqw; left: 2cqw; }
-    .cs-br { bottom: 1.6cqw; right: 2cqw; }
+    .cs-tl { top: 1.5cqw; left: 2cqw; }
+    .cs-tr { top: 1.5cqw; right: 2cqw; }
+    .cs-bl { bottom: 1.5cqw; left: 2cqw; }
+    .cs-br { bottom: 1.5cqw; right: 2cqw; }
 
     .drawing-box img {
       width: 100%;
@@ -277,7 +281,6 @@
       z-index: 1;
     }
 
-    /* 그림 란 내부 이미지 업로드 버튼 */
     .btn-upload-picture {
       position: relative;
       display: inline-flex;
@@ -336,13 +339,12 @@
       z-index: 4;
     }
 
-    /* 하단 원고지 영역 (10칸 x 4줄 또는 5줄) */
+    /* 하단 원고지 영역 (8칸 x 4줄 또는 5줄, 트레이싱용 연회색 폰트) */
     .manuscript-wrap {
       position: relative;
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 1.2cqw;
       cursor: text;
     }
 
@@ -361,22 +363,23 @@
 
     .m-row {
       display: grid;
-      grid-template-columns: repeat(10, 1fr);
+      grid-template-columns: repeat(8, 1fr);
       width: 100%;
-      border-top: 1.5px solid #18181b;
-      border-left: 1.5px solid #18181b;
+      border-top: 1.4px solid #3f3f46;
+      border-left: 1.4px solid #3f3f46;
     }
 
     .m-cell {
-      aspect-ratio: 1 / 1;
-      border-right: 1.5px solid #18181b;
-      border-bottom: 1.5px solid #18181b;
+      aspect-ratio: 1.38 / 1;
+      border-right: 1.4px solid #3f3f46;
+      border-bottom: 1.4px solid #3f3f46;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 3.6cqw;
-      font-weight: 700;
-      color: #18181b;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 4.3cqw;
+      font-weight: 400;
+      color: var(--tracing-gray); /* 트레이싱용 연회색 */
       position: relative;
       user-select: none;
     }
@@ -384,7 +387,7 @@
     .m-cell.active-cursor::after {
       content: "";
       position: absolute;
-      right: 15%;
+      right: 18%;
       top: 22%;
       bottom: 22%;
       width: 2px;
@@ -397,25 +400,28 @@
       50%, 100% { opacity: 0; }
     }
 
-    .m-punct {
+    /* 마침표/쉼표 전용 칸 좌측 하단 배치 (11040.png 이미지 동일) */
+    .m-punct-solo {
       position: absolute;
-      left: 15%;
-      bottom: 10%;
-      font-size: 3.3cqw;
-      font-weight: 700;
+      left: 18%;
+      bottom: 16%;
+      font-size: 4.2cqw;
+      font-weight: 500;
+      color: var(--tracing-gray);
+      line-height: 1;
     }
 
-    /* 하단 힌트 캡슐 배지 (11048.jpg 하단 중앙) */
+    /* 하단 안내 캡슐 배지 (인쇄 시 숨김) */
     .bottom-tip-badge {
       position: absolute;
-      bottom: 2.2cqw;
+      bottom: 1.6cqw;
       left: 50%;
       transform: translateX(-50%);
       background: #f4f4f5;
       color: #71717a;
-      font-size: 1.65cqw;
+      font-size: 1.6cqw;
       font-weight: 600;
-      padding: 0.7cqw 2.2cqw;
+      padding: 0.6cqw 2cqw;
       border-radius: 999px;
       white-space: nowrap;
       pointer-events: none;
@@ -441,7 +447,9 @@
         width: 210mm;
         height: 297mm;
         box-shadow: none;
-        padding: 14mm 15mm 14mm;
+        padding: 13mm 14mm 13mm;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
       }
       .m-cell.active-cursor::after {
         display: none !important;
@@ -455,8 +463,8 @@
     <h1 class="app-title">그림일기</h1>
     <div class="top-controls">
       <div class="row-toggle" role="group" aria-label="줄 수 선택">
-        <button type="button" id="btn4Rows" class="active" onclick="setRows(4)">4줄</button>
-        <button type="button" id="btn5Rows" onclick="setRows(5)">5줄</button>
+        <button type="button" id="btn4Rows" onclick="setRows(4)">4줄</button>
+        <button type="button" id="btn5Rows" class="active" onclick="setRows(5)">5줄</button>
       </div>
       <button type="button" class="btn-clear" onclick="clearSheet()">지우기</button>
       <button type="button" class="btn-print" onclick="window.print()">인쇄하기</button>
@@ -517,18 +525,18 @@
         <button type="button" class="btn-remove-pic" id="removePicBtn" onclick="removePic()">그림 지우기</button>
       </div>
 
-      <!-- 원고지 영역 (10칸 x 4줄 또는 5줄) -->
+      <!-- 원고지 영역 (가로 8칸 x 4줄 또는 5줄, 첫 칸 자동 띄어쓰기) -->
       <div class="manuscript-wrap" id="manuscriptWrap">
         <textarea
           id="diaryTyper"
           class="hidden-input"
-          maxlength="80"
+          maxlength="60"
           oninput="renderGrid()"
           onfocus="setFocus(true)"
           onblur="setFocus(false)"
           aria-label="일기 내용 입력"
         ></textarea>
-        <div id="gridContainer" style="display: flex; flex-direction: column; gap: 1.2cqw;"></div>
+        <div id="gridContainer" style="display: flex; flex-direction: column; gap: 1.1cqw;"></div>
       </div>
 
       <!-- 하단 안내 캡슐 (인쇄 시 숨김) -->
@@ -537,8 +545,8 @@
   </main>
 
   <script>
-    const COLS = 10;
-    let totalRows = 4;
+    const COLS = 8;
+    let totalRows = 5;
     let isTyping = false;
 
     function setRows(rows) {
@@ -593,23 +601,24 @@
     }
 
     function renderGrid() {
-      const text = document.getElementById('diaryTyper').value;
+      const rawText = document.getElementById('diaryTyper').value;
       const container = document.getElementById('gridContainer');
       container.innerHTML = '';
 
-      const tokens = [];
+      // 원고지 작성법: 문단 첫 글자는 무조건 1칸 띄어쓰기 후 시작
+      const tokens = [{ char: '', isPunct: false }];
       const punctRegex = /[.,!?]/;
 
-      for (let i = 0; i < text.length; i++) {
-        const ch = text[i];
+      // 사용자가 직접 맨 앞에 공백을 입력했을 경우 중복 공백 방지
+      const trimmedStart = rawText.replace(/^\s+/, '');
+
+      for (let i = 0; i < trimmedStart.length; i++) {
+        const ch = trimmedStart[i];
         if (ch === '\n') continue;
 
         if (punctRegex.test(ch)) {
-          if (tokens.length > 0 && !tokens[tokens.length - 1].isPunct) {
-            tokens[tokens.length - 1].punct = ch;
-          } else {
-            tokens.push({ char: ch, isPunct: true });
-          }
+          // 11040.png 이미지처럼 마침표/쉼표는 별도 칸 좌측 하단에 배치
+          tokens.push({ char: ch, isPunct: true });
         } else {
           tokens.push({ char: ch, isPunct: false });
         }
@@ -632,17 +641,11 @@
             const item = tokens[idx];
             if (item.isPunct) {
               const sp = document.createElement('span');
-              sp.className = 'm-punct';
+              sp.className = 'm-punct-solo';
               sp.textContent = item.char;
               cellEl.appendChild(sp);
             } else {
               cellEl.textContent = item.char;
-              if (item.punct) {
-                const sp = document.createElement('span');
-                sp.className = 'm-punct';
-                sp.textContent = item.punct;
-                cellEl.appendChild(sp);
-              }
             }
           }
           rowEl.appendChild(cellEl);
