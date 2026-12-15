@@ -146,7 +146,7 @@
       aspect-ratio: 1 / 1.4142;
       background: #ffffff;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-      padding: 5.2% 6.2% 5.8%;
+      padding: 5% 6.2% 5.2%;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -160,7 +160,7 @@
       align-items: center;
       justify-content: center;
       gap: 2.2cqw;
-      margin-bottom: 2.5cqw;
+      margin-bottom: 2.2cqw;
     }
 
     .star-diamond {
@@ -190,7 +190,7 @@
       font-size: 2.45cqw;
       font-weight: 700;
       color: #18181b;
-      margin-bottom: 1.6cqw;
+      margin-bottom: 1.5cqw;
       gap: 1.2cqw;
     }
 
@@ -254,14 +254,14 @@
       background: rgba(239, 68, 68, 0.06);
     }
 
-    /* 그림 칸 (11040_2.png 비율 정확 일치: 가로세로 약 1.54 : 1) */
+    /* 그림 칸 */
     .drawing-box {
       position: relative;
       width: 100%;
       aspect-ratio: 1.54 / 1;
       border: 1.8px solid #18181b;
       border-radius: 10px;
-      margin-bottom: 2.2cqw;
+      margin-bottom: 2cqw;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -350,7 +350,7 @@
       z-index: 4;
     }
 
-    /* 하단 원고지 영역 (11040_2.png 비율 정확 일치) */
+    /* 하단 원고지 영역 */
     .manuscript-wrap {
       position: relative;
       width: 100%;
@@ -381,7 +381,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 1.35cqw;
+      gap: 1.25cqw;
     }
 
     .m-row {
@@ -424,12 +424,25 @@
       50%, 100% { opacity: 0; }
     }
 
+    /* 일반 칸에 단독으로 찍히는 문장부호 (좌측 하단) */
     .m-punct-solo {
       position: absolute;
       left: 18%;
       bottom: 16%;
       font-family: var(--font-worksheet);
       font-size: 4.4cqw;
+      font-weight: 400;
+      color: var(--tracing-gray);
+      line-height: 1;
+    }
+
+    /* 줄 끝(8번째 칸) 글자 오른쪽 아래에 붙는 문장부호 */
+    .m-punct-attached {
+      position: absolute;
+      right: 12%;
+      bottom: 14%;
+      font-family: var(--font-worksheet);
+      font-size: 3.8cqw;
       font-weight: 400;
       color: var(--tracing-gray);
       line-height: 1;
@@ -451,10 +464,20 @@
       pointer-events: none;
     }
 
+    /* 인쇄 및 PDF 저장 시 정확히 A4 1페이지(1/1)에 고정 */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
     @media print {
-      body {
-        background: #ffffff;
-        padding: 0;
+      html, body {
+        width: 210mm;
+        height: 296mm;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        overflow: hidden !important;
       }
       .top-bar,
       .btn-upload-picture,
@@ -463,14 +486,22 @@
         display: none !important;
       }
       .page-wrap {
-        max-width: none;
-        padding: 0;
+        width: 210mm !important;
+        height: 296mm !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: block !important;
       }
       .a4-sheet {
-        width: 210mm;
-        height: 297mm;
-        box-shadow: none;
-        padding: 13mm 14mm 14mm;
+        width: 210mm !important;
+        height: 296mm !important;
+        aspect-ratio: auto !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 11mm 13mm 12mm !important;
+        page-break-after: avoid !important;
+        page-break-inside: avoid !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
@@ -547,7 +578,7 @@
         <textarea
           id="diaryTyper"
           class="hidden-input"
-          maxlength="60"
+          maxlength="65"
           oninput="renderGrid()"
           onfocus="setFocus(true)"
           onblur="setFocus(false)"
@@ -616,25 +647,74 @@
       renderGrid();
     }
 
+    /**
+     * 한국어 원고지 정서법 규칙 적용:
+     * 1. 문단 시작(0번 칸)은 무조건 1칸 띄어쓰기
+     * 2. 줄의 맨 첫 칸(col === 0, 즉 idx % 8 === 0)에는 어절 사이 띄어쓰기(공백)가 오지 않고 글자가 바로 시작됨
+     * 3. 줄의 맨 끝 칸(col === 7)에 글자가 들어간 바로 뒤에 마침표(.)나 쉼표(,)가 오면,
+     *    다음 줄 첫 칸으로 넘어가지 않고 해당 줄 마지막 칸 글자의 오른쪽 아래에 함께 표기됨
+     */
+    function buildManuscriptCells(rawText) {
+      const cells = [];
+      const punctRegex = /[.,!?]/;
+      const trimmedStart = rawText.replace(/^\s+/, '');
+
+      // 문단 첫 칸(0번 인덱스) 비우기
+      cells.push({ char: '', isPunct: false, attachedPunct: '' });
+
+      for (let i = 0; i < trimmedStart.length; i++) {
+        const ch = trimmedStart[i];
+
+        // 줄바꿈(Enter) 입력 시 새 문단으로 처리: 다음 줄 첫 칸 비우고 둘째 칸부터 시작
+        if (ch === '\n') {
+          while (cells.length % COLS !== 0) {
+            cells.push({ char: '', isPunct: false, attachedPunct: '' });
+          }
+          cells.push({ char: '', isPunct: false, attachedPunct: '' });
+          continue;
+        }
+
+        // 띄어쓰기 처리: 줄의 첫 번째 칸(col === 0)에 걸리는 띄어쓰기는 정서법상 생략
+        if (ch === ' ') {
+          if (cells.length % COLS === 0) {
+            continue;
+          }
+          // 연속 띄어쓰기 방지
+          const prev = cells[cells.length - 1];
+          if (prev && prev.char === '' && !prev.isPunct) {
+            continue;
+          }
+          cells.push({ char: '', isPunct: false, attachedPunct: '' });
+          continue;
+        }
+
+        // 문장부호(.,!?) 처리
+        if (punctRegex.test(ch)) {
+          // 직전 칸이 줄의 맨 끝 칸(col === 7)이고 글자가 들어있다면 그 칸에 함께 표기
+          if (cells.length > 0 && cells.length % COLS === 0) {
+            const lastCell = cells[cells.length - 1];
+            if (lastCell.char !== '' && !lastCell.isPunct && !lastCell.attachedPunct) {
+              lastCell.attachedPunct = ch;
+              continue;
+            }
+          }
+          cells.push({ char: ch, isPunct: true, attachedPunct: '' });
+          continue;
+        }
+
+        // 일반 글자
+        cells.push({ char: ch, isPunct: false, attachedPunct: '' });
+      }
+
+      return cells;
+    }
+
     function renderGrid() {
       const rawText = document.getElementById('diaryTyper').value;
       const container = document.getElementById('gridContainer');
       container.innerHTML = '';
 
-      const tokens = [{ char: '', isPunct: false }];
-      const punctRegex = /[.,!?]/;
-      const trimmedStart = rawText.replace(/^\s+/, '');
-
-      for (let i = 0; i < trimmedStart.length; i++) {
-        const ch = trimmedStart[i];
-        if (ch === '\n') continue;
-
-        if (punctRegex.test(ch)) {
-          tokens.push({ char: ch, isPunct: true });
-        } else {
-          tokens.push({ char: ch, isPunct: false });
-        }
-      }
+      const cells = buildManuscriptCells(rawText);
 
       for (let r = 0; r < totalRows; r++) {
         const rowEl = document.createElement('div');
@@ -645,12 +725,12 @@
           const cellEl = document.createElement('div');
           cellEl.className = 'm-cell';
 
-          if (isTyping && idx === tokens.length) {
+          if (isTyping && idx === cells.length) {
             cellEl.classList.add('active-cursor');
           }
 
-          if (idx < tokens.length) {
-            const item = tokens[idx];
+          if (idx < cells.length) {
+            const item = cells[idx];
             if (item.isPunct) {
               const sp = document.createElement('span');
               sp.className = 'm-punct-solo';
@@ -658,6 +738,12 @@
               cellEl.appendChild(sp);
             } else {
               cellEl.textContent = item.char;
+              if (item.attachedPunct) {
+                const att = document.createElement('span');
+                att.className = 'm-punct-attached';
+                att.textContent = item.attachedPunct;
+                cellEl.appendChild(att);
+              }
             }
           }
           rowEl.appendChild(cellEl);
