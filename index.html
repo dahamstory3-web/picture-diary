@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>다함북스 그림일기 학습지 제작 도구</title>
+  <title>그림일기 학습지</title>
   <style>
     :root {
       --primary: #6b21a8;
@@ -23,7 +23,7 @@
     body {
       margin: 0;
       padding: 16px;
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
       background-color: var(--bg);
       color: var(--text);
     }
@@ -34,32 +34,29 @@
     }
 
     header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     header h1 {
-      margin: 0;
-      font-size: 1.4rem;
+      margin: 0 0 4px 0;
+      font-size: 1.55rem;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
 
     header .sub {
-      font-size: 0.85rem;
+      font-size: 0.9rem;
       color: var(--primary);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     /* 입력 폼 카드 */
     .editor-card {
       background: #fff;
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 18px;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
     }
 
@@ -69,7 +66,7 @@
 
     .form-group label {
       display: block;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       font-weight: 700;
       margin-bottom: 6px;
       color: var(--text);
@@ -77,16 +74,16 @@
 
     .meta-row {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: 1.7fr 0.85fr 1fr;
+      gap: 8px;
     }
 
     input[type="text"],
     textarea {
       width: 100%;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 13px;
+      border-radius: 12px;
+      padding: 11px 12px;
       font-size: 0.95rem;
       font-family: inherit;
       color: var(--text);
@@ -100,89 +97,23 @@
     }
 
     textarea {
-      min-height: 90px;
+      min-height: 82px;
       resize: vertical;
       line-height: 1.5;
     }
 
-    /* 이미지 업로드 영역 */
-    .upload-area {
-      border: 2px dashed #d8b4fe;
-      background: var(--primary-light);
-      border-radius: 12px;
-      padding: 16px;
-      text-align: center;
-      cursor: pointer;
-      position: relative;
-      transition: all 0.15s;
-    }
-
-    .upload-area:hover {
-      background: #edd8ff;
-      border-color: var(--primary);
-    }
-
-    .upload-area input[type="file"] {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0;
-      cursor: pointer;
-    }
-
-    .upload-text {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--primary);
-    }
-
-    .upload-sub {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    .preview-thumb-container {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      background: #f4f4f5;
-      padding: 8px 12px;
-      border-radius: 10px;
-      margin-top: 8px;
-    }
-
-    .preview-thumb-container img {
-      height: 40px;
-      border-radius: 4px;
-      object-fit: cover;
-    }
-
-    .btn-remove-img {
-      background: none;
-      border: none;
-      color: #dc2626;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
     .action-bar {
-      display: flex;
-      gap: 10px;
-      margin-top: 16px;
+      margin-top: 14px;
     }
 
     .btn-print {
-      flex: 1;
+      width: 100%;
       background: var(--primary);
       color: #fff;
       border: none;
-      border-radius: 12px;
-      padding: 14px;
-      font-size: 1rem;
+      border-radius: 14px;
+      padding: 15px;
+      font-size: 1.05rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -197,7 +128,7 @@
 
     /* A4 학습지 미리보기 */
     .sheet-preview-title {
-      font-size: 0.95rem;
+      font-size: 1.05rem;
       font-weight: 700;
       margin-bottom: 10px;
       color: var(--text-muted);
@@ -206,12 +137,11 @@
     .sheet-wrapper {
       background: #fff;
       border: 1px solid #d4d4d8;
-      border-radius: 4px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
       width: 100%;
-      aspect-ratio: 1 / 1.4142; /* A4 비율 */
-      padding: 35px 35px;
-      box-sizing: border-box;
+      aspect-ratio: 1 / 1.4142;
+      padding: 28px 28px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -220,34 +150,32 @@
     }
 
     .sheet-header {
-      border-bottom: 2px solid #000;
-      padding-bottom: 12px;
-      margin-bottom: 15px;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .sheet-title {
-      font-size: 1.8rem;
+      font-size: 1.65rem;
       font-weight: 800;
       text-align: center;
-      margin: 0 0 10px 0;
-      letter-spacing: 0.1em;
+      margin: 0 0 12px 0;
+      letter-spacing: 0.12em;
     }
 
     .sheet-meta {
       display: flex;
       justify-content: space-between;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       font-weight: 600;
-      padding: 0 5px;
+      padding: 0 2px;
     }
 
-    /* 그림 영역 (이미지 삽입) */
+    /* 학습지 내 그림 칸 */
     .sheet-drawing-area {
       flex: 1;
-      border: 2px solid #000;
-      border-radius: 6px;
-      margin-bottom: 18px;
-      min-height: 250px;
+      border: 1.5px solid #27272a;
+      margin-bottom: 12px;
+      min-height: 220px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -259,23 +187,78 @@
     .sheet-drawing-area img {
       width: 100%;
       height: 100%;
-      object-fit: contain; /* 그림 왜곡 없이 영역에 꽉 채움 */
+      object-fit: contain;
       display: none;
     }
 
-    .drawing-placeholder {
-      font-size: 0.9rem;
-      color: #a1a1aa;
+    /* 그림 칸 내부 '그림 넣기' 점선 박스 버튼 */
+    .inline-upload-box {
+      position: relative;
+      border: 2px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 20px 24px;
       text-align: center;
-      line-height: 1.5;
+      background: #fafafa;
+      cursor: pointer;
+      transition: all 0.15s;
+      max-width: 82%;
+    }
+
+    .inline-upload-box:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .inline-upload-box input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .inline-upload-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    .inline-upload-sub {
+      font-size: 0.82rem;
+      color: #64748b;
+      line-height: 1.45;
+    }
+
+    .inline-upload-note {
+      font-size: 0.76rem;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    /* 이미지가 들어간 뒤 우측 상단 지우기 버튼 (인쇄 시 숨김) */
+    .btn-clear-sheet-img {
+      display: none;
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(24, 24, 27, 0.72);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      z-index: 5;
     }
 
     /* 원고지 영역 */
     .sheet-grid-container {
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      margin-bottom: 10px;
+      gap: 4px;
     }
 
     .grid-row {
@@ -287,12 +270,12 @@
     .grid-cell {
       flex: 1;
       aspect-ratio: 1;
-      border: 1px solid #000;
+      border: 1px solid #3f3f46;
       margin-left: -1px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.35rem;
+      font-size: 1.2rem;
       font-weight: 700;
       position: relative;
       background: #fff;
@@ -305,8 +288,8 @@
     .punctuation-bottom-left {
       position: absolute;
       left: 15%;
-      bottom: 15%;
-      font-size: 1.35rem;
+      bottom: 12%;
+      font-size: 1.2rem;
     }
 
     /* 인쇄 전용 스타일 */
@@ -321,11 +304,16 @@
         margin: 0;
         padding: 0;
       }
-      header, .editor-card, .sheet-preview-title {
+      header,
+      .editor-card,
+      .sheet-preview-title,
+      .inline-upload-box,
+      .btn-clear-sheet-img {
         display: none !important;
       }
       .sheet-wrapper {
         border: none !important;
+        border-radius: 0 !important;
         box-shadow: none !important;
         width: 210mm;
         height: 297mm;
@@ -340,13 +328,11 @@
 <body>
   <div class="container">
     <header>
-      <div>
-        <h1>그림일기 학습지</h1>
-        <span class="sub">다함북스 에듀케이션</span>
-      </div>
+      <h1>그림일기 학습지</h1>
+      <div class="sub">다함북스 에듀케이션</div>
     </header>
 
-    <!-- 입력 제어 카드 -->
+    <!-- 입력 제어 카드 (원래 버전 구조) -->
     <div class="editor-card">
       <div class="meta-row form-group">
         <div>
@@ -364,26 +350,12 @@
       </div>
 
       <div class="form-group">
-        <label>그림 삽입 (제미나이 등에서 생성한 이미지)</label>
-        <div class="upload-area">
-          <input type="file" id="imageInput" accept="image/*" onchange="handleImageUpload(event)" />
-          <div class="upload-text">📸 이미지 선택 또는 드래그앤드롭</div>
-          <div class="upload-sub">그림 칸에 넣을 삽화 이미지를 불러오세요</div>
-        </div>
-        <div class="preview-thumb-container" id="thumbContainer">
-          <span style="font-size: 0.8rem; font-weight: 600; color: var(--text);">불러온 이미지:</span>
-          <img id="thumbImg" src="" alt="썸네일" />
-          <button type="button" class="btn-remove-img" onclick="removeImage()">지우기</button>
-        </div>
-      </div>
-
-      <div class="form-group">
         <label>일기 내용 (원고지 자동 배치)</label>
         <textarea id="inputText" oninput="updateSheet()" placeholder="일기 내용을 입력하세요. 마침표, 쉼표도 정서법에 맞게 칸에 배치됩니다.">오늘은 다함북스 그림일기 첫 페이지를 만들었다. 직접 고른 그림과 일기가 한 장의 학습지가 되었다. 참 신기하고 보람찬 하루였다.</textarea>
       </div>
 
       <div class="action-bar">
-        <button class="btn-print" onclick="window.print()">
+        <button type="button" class="btn-print" onclick="window.print()">
           <span>🖨️ A4 용지로 인쇄하기</span>
         </button>
       </div>
@@ -401,19 +373,20 @@
         </div>
       </div>
 
-      <!-- 그림 영역 -->
+      <!-- 학습지 그림 영역 (직접 클릭하여 업로드, 미삽입 시 인쇄에서 제외) -->
       <div class="sheet-drawing-area" id="sheetDrawingArea">
-        <div class="drawing-placeholder" id="placeholderText">
-          🖼️ 그림 칸<br>
-          <span style="font-size: 0.75rem; color: #a1a1aa;">위의 [이미지 선택]으로 삽화를 넣으세요</span>
+        <div class="inline-upload-box" id="inlineUploadBox">
+          <input type="file" id="imageInput" accept="image/*" onchange="handleImageUpload(event)" />
+          <div class="inline-upload-title">📸 그림 넣기</div>
+          <div class="inline-upload-sub">(제미나이 이미지 등 불러오기)</div>
+          <div class="inline-upload-note">(인쇄 시에는 빈 칸으로 출력됩니다)</div>
         </div>
         <img id="sheetImg" src="" alt="일기 그림" />
+        <button type="button" class="btn-clear-sheet-img" id="clearImgBtn" onclick="removeImage()">그림 지우기</button>
       </div>
 
       <!-- 원고지 영역 (14칸 x 4줄 = 총 56칸) -->
-      <div class="sheet-grid-container" id="sheetGrid">
-        <!-- 자바스크립트로 칸 생성 -->
-      </div>
+      <div class="sheet-grid-container" id="sheetGrid"></div>
     </div>
   </div>
 
@@ -427,29 +400,25 @@
 
       const reader = new FileReader();
       reader.onload = function(e) {
-        const base64Img = e.target.result;
-        
-        // 썸네일 노출
-        document.getElementById('thumbImg').src = base64Img;
-        document.getElementById('thumbContainer').style.display = 'flex';
-
-        // 학습지 그림 칸에 반영
         const sheetImg = document.getElementById('sheetImg');
-        sheetImg.src = base64Img;
+        sheetImg.src = e.target.result;
         sheetImg.style.display = 'block';
-        document.getElementById('placeholderText').style.display = 'none';
+
+        document.getElementById('inlineUploadBox').style.display = 'none';
+        document.getElementById('clearImgBtn').style.display = 'block';
       };
       reader.readAsDataURL(file);
     }
 
     function removeImage() {
       document.getElementById('imageInput').value = '';
-      document.getElementById('thumbContainer').style.display = 'none';
-      
+
       const sheetImg = document.getElementById('sheetImg');
       sheetImg.src = '';
       sheetImg.style.display = 'none';
-      document.getElementById('placeholderText').style.display = 'block';
+
+      document.getElementById('inlineUploadBox').style.display = 'block';
+      document.getElementById('clearImgBtn').style.display = 'none';
     }
 
     function updateSheet() {
@@ -461,7 +430,6 @@
       const container = document.getElementById('sheetGrid');
       container.innerHTML = '';
 
-      // 마침표(.), 쉼표(,), 물음표(?), 느낌표(!) 정서법 처리
       const tokens = [];
       const punctRegex = /[.,!?]/;
 
@@ -480,7 +448,6 @@
         }
       }
 
-      // 14칸 x 4줄 원고지 생성
       for (let r = 0; r < ROWS; r++) {
         const rowDiv = document.createElement('div');
         rowDiv.className = 'grid-row';
@@ -513,7 +480,6 @@
       }
     }
 
-    // 초기 실행
     window.addEventListener('DOMContentLoaded', updateSheet);
   </script>
 </body>
