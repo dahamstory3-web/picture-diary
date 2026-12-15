@@ -6,7 +6,6 @@
   <title>그림일기</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- 어제 학습지(11051.jpg)와 동일한 부드러운 정자체 아동 학습지 폰트: 고운돋움 + 나눔스퀘어라운드 -->
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_two@1.0/NanumSquareRound.woff" rel="preload" as="font" type="font/woff" crossorigin>
   <style>
@@ -147,7 +146,7 @@
       aspect-ratio: 1 / 1.4142;
       background: #ffffff;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-      padding: 5.5% 6.5% 5%;
+      padding: 5.2% 6.2% 5.8%;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -161,7 +160,7 @@
       align-items: center;
       justify-content: center;
       gap: 2.2cqw;
-      margin-bottom: 2.4cqw;
+      margin-bottom: 2.5cqw;
     }
 
     .star-diamond {
@@ -191,7 +190,7 @@
       font-size: 2.45cqw;
       font-weight: 700;
       color: #18181b;
-      margin-bottom: 1.8cqw;
+      margin-bottom: 1.6cqw;
       gap: 1.2cqw;
     }
 
@@ -255,11 +254,11 @@
       background: rgba(239, 68, 68, 0.06);
     }
 
-    /* 그림 칸 */
+    /* 그림 칸 (11040_2.png 비율 정확 일치: 가로세로 약 1.54 : 1) */
     .drawing-box {
       position: relative;
       width: 100%;
-      flex: 1;
+      aspect-ratio: 1.54 / 1;
       border: 1.8px solid #18181b;
       border-radius: 10px;
       margin-bottom: 2.2cqw;
@@ -280,10 +279,10 @@
       user-select: none;
     }
 
-    .cs-tl { top: 1.5cqw; left: 2cqw; }
-    .cs-tr { top: 1.5cqw; right: 2cqw; }
-    .cs-bl { bottom: 1.5cqw; left: 2cqw; }
-    .cs-br { bottom: 1.5cqw; right: 2cqw; }
+    .cs-tl { top: 1.4cqw; left: 1.8cqw; }
+    .cs-tr { top: 1.4cqw; right: 1.8cqw; }
+    .cs-bl { bottom: 1.4cqw; left: 1.8cqw; }
+    .cs-br { bottom: 1.4cqw; right: 1.8cqw; }
 
     .drawing-box img {
       width: 100%;
@@ -351,12 +350,14 @@
       z-index: 4;
     }
 
-    /* 하단 원고지 영역 (고운돋움/나눔스퀘어라운드 트레이싱 글씨) */
+    /* 하단 원고지 영역 (11040_2.png 비율 정확 일치) */
     .manuscript-wrap {
       position: relative;
       width: 100%;
+      flex: 1;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
       cursor: text;
     }
 
@@ -374,16 +375,26 @@
       font-size: 16px;
     }
 
+    #gridContainer {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.35cqw;
+    }
+
     .m-row {
       display: grid;
       grid-template-columns: repeat(8, 1fr);
       width: 100%;
+      flex: 1;
       border-top: 1.3px solid #52525b;
       border-left: 1.3px solid #52525b;
     }
 
     .m-cell {
-      aspect-ratio: 1.38 / 1;
+      height: 100%;
       border-right: 1.3px solid #52525b;
       border-bottom: 1.3px solid #52525b;
       display: flex;
@@ -426,7 +437,7 @@
 
     .bottom-tip-badge {
       position: absolute;
-      bottom: 1.6cqw;
+      bottom: 1.4cqw;
       left: 50%;
       transform: translateX(-50%);
       background: #f4f4f5;
@@ -459,7 +470,7 @@
         width: 210mm;
         height: 297mm;
         box-shadow: none;
-        padding: 13mm 14mm 13mm;
+        padding: 13mm 14mm 14mm;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
@@ -542,7 +553,7 @@
           onblur="setFocus(false)"
           aria-label="일기 내용 입력"
         ></textarea>
-        <div id="gridContainer" style="display: flex; flex-direction: column; gap: 1.1cqw;"></div>
+        <div id="gridContainer"></div>
       </div>
 
       <div class="bottom-tip-badge" id="tipBadge">✎ 여기를 터치해서 아이가 말한 내용을 입력하세요</div>
