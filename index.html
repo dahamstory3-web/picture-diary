@@ -6,15 +6,15 @@
   <title>그림일기</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
   <style>
     :root {
       --primary: #5b46e8;
       --primary-hover: #4834d4;
       --bg: #eef0f4;
       --text: #18181b;
-      --tracing-gray: #b6bac2; /* 트레이싱용 연회색 */
-      --font-main: 'Noto Sans KR', sans-serif;
+      --tracing-gray: #b8bcc2;
+      --font-main: 'Noto Sans KR', "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     }
 
     * {
@@ -208,15 +208,14 @@
       padding: 0 0.6cqw 0.25cqw;
       outline: none;
       letter-spacing: -0.01em;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* 날짜: 트레이싱용 흐린 회색 */
     #dateInput {
       width: 24.5cqw;
       color: var(--tracing-gray);
     }
 
-    /* 이름: 일반 진한 글씨 (같은 Noto Sans KR 폰트) */
     #nameInput {
       width: 15.5cqw;
       color: #27272a;
@@ -253,7 +252,7 @@
       background: rgba(239, 68, 68, 0.06);
     }
 
-    /* 그림 칸 (네 모서리 ☆☆ + 그림 올리기 버튼만 포함) */
+    /* 그림 칸 */
     .drawing-box {
       position: relative;
       width: 100%;
@@ -349,7 +348,7 @@
       z-index: 4;
     }
 
-    /* 하단 원고지 영역 (8칸 x 4줄 또는 5줄, Noto Sans KR 트레이싱용 연회색 폰트) */
+    /* 하단 원고지 영역 (11051.jpg 이미지 속 반듯한 정자 고딕 트레이싱 폰트 그대로) */
     .manuscript-wrap {
       position: relative;
       width: 100%;
@@ -376,21 +375,23 @@
       display: grid;
       grid-template-columns: repeat(8, 1fr);
       width: 100%;
-      border-top: 1.4px solid #3f3f46;
-      border-left: 1.4px solid #3f3f46;
+      border-top: 1.3px solid #52525b;
+      border-left: 1.3px solid #52525b;
     }
 
     .m-cell {
       aspect-ratio: 1.38 / 1;
-      border-right: 1.4px solid #3f3f46;
-      border-bottom: 1.4px solid #3f3f46;
+      border-right: 1.3px solid #52525b;
+      border-bottom: 1.3px solid #52525b;
       display: flex;
       align-items: center;
       justify-content: center;
       font-family: var(--font-main);
-      font-size: 4.3cqw;
+      font-size: 4.35cqw;
       font-weight: 400;
-      color: var(--tracing-gray); /* 트레이싱용 연회색 */
+      letter-spacing: 0;
+      color: var(--tracing-gray);
+      -webkit-font-smoothing: antialiased;
       position: relative;
       user-select: none;
     }
@@ -417,7 +418,7 @@
       left: 18%;
       bottom: 16%;
       font-family: var(--font-main);
-      font-size: 4.2cqw;
+      font-size: 4.3cqw;
       font-weight: 400;
       color: var(--tracing-gray);
       line-height: 1;
@@ -521,7 +522,7 @@
         </div>
       </div>
 
-      <!-- 그림 란 (이미지 올리기 버튼만 포함) -->
+      <!-- 그림 란 -->
       <div class="drawing-box">
         <span class="corner-stars cs-tl">☆☆</span>
         <span class="corner-stars cs-tr">☆☆</span>
@@ -538,7 +539,7 @@
         <button type="button" class="btn-remove-pic" id="removePicBtn" onclick="removePic()">그림 지우기</button>
       </div>
 
-      <!-- 원고지 영역 (가로 8칸 x 4줄 또는 5줄, 첫 칸 자동 띄어쓰기) -->
+      <!-- 원고지 영역 -->
       <div class="manuscript-wrap" id="manuscriptWrap">
         <textarea
           id="diaryTyper"
@@ -618,10 +619,9 @@
       const container = document.getElementById('gridContainer');
       container.innerHTML = '';
 
-      // 원고지 작성법: 문단 첫 글자는 무조건 1칸 띄어쓰기 후 시작
+      // 원고지 작성법: 첫 글자 1칸 띄어쓰기
       const tokens = [{ char: '', isPunct: false }];
       const punctRegex = /[.,!?]/;
-
       const trimmedStart = rawText.replace(/^\s+/, '');
 
       for (let i = 0; i < trimmedStart.length; i++) {
